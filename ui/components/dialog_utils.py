@@ -136,6 +136,7 @@ def show_summary_dialog(page: ft.Page, summary: dict[str, Any]) -> None:
                         size=11,
                         color=get_log_line_color(LogLevel.WARNING),
                         font_family="monospace",
+                    selectable=True,
                     )
                 )
             elif not item_success:
@@ -147,6 +148,7 @@ def show_summary_dialog(page: ft.Page, summary: dict[str, Any]) -> None:
                         size=11,
                         color=get_log_line_color(LogLevel.ERROR),
                         font_family="monospace",
+                        selectable=True,
                     )
                 )
             else:
@@ -169,6 +171,7 @@ def show_summary_dialog(page: ft.Page, summary: dict[str, Any]) -> None:
                         size=11,
                         color=get_log_line_color(LogLevel.SUCCESS),
                         font_family="monospace",
+                        selectable=True,
                     )
                 )
 
@@ -185,6 +188,7 @@ def show_summary_dialog(page: ft.Page, summary: dict[str, Any]) -> None:
                     size=11,
                     color=get_log_line_color(LogLevel.ERROR),
                     font_family="monospace",
+                        selectable=True,
                 )
             )
     else:

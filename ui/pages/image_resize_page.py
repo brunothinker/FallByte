@@ -60,9 +60,13 @@ def create_image_resize_page(
         ],
     )
 
+    raw_w = saved_opts.get("max_width")
+    raw_h = saved_opts.get("max_height")
+    raw_pct = saved_opts.get("percentage")
+
     txt_max_width = ft.TextField(
         label=t("lbl_max_width"),
-        value=str(saved_opts.get("max_width", "1920")),
+        value=str(raw_w) if raw_w is not None else "1920",
         width=185,
         filled=True,
         bgcolor=get_color("card_bg"),
@@ -77,7 +81,7 @@ def create_image_resize_page(
     )
     txt_max_height = ft.TextField(
         label=t("lbl_max_height"),
-        value=str(saved_opts.get("max_height", "1080")),
+        value=str(raw_h) if raw_h is not None else "1080",
         width=185,
         filled=True,
         bgcolor=get_color("card_bg"),
@@ -98,7 +102,7 @@ def create_image_resize_page(
     )
     txt_percentage = ft.TextField(
         label=t("lbl_scale_percentage"),
-        value=str(saved_opts.get("percentage", "50")),
+        value=str(raw_pct) if raw_pct is not None else "50",
         width=385,
         filled=True,
         bgcolor=get_color("card_bg"),
