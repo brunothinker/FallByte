@@ -66,7 +66,7 @@ Compress audio libraries, convert formats, extract audio from videos, and normal
 
 ## OS Support & Download
 
-Download the latest release from the **[Official Download Page](https://fallbyte.brunothinker.workers.dev/)** or grab raw build artifacts from **[GitHub Releases](https://github.com/brunothinker/FallByte/releases)**.
+Download the latest release from the **[Official Download Page](https://fallbyte.vercel.app/)** or grab raw build artifacts from **[GitHub Releases](https://github.com/brunothinker/FallByte/releases)**.
 
 | Operating System | Package | Status |
 | :--- | :--- | :--- |
