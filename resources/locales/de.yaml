@@ -228,3 +228,8 @@ strings:
   preset_loudness_broadcast: "Rundfunk (-23 LUFS)"
   msg_normalizing_progress: "Normalisiere: [{current}/{total}] - {filename}"
   msg_supported_formats_notice_normalization: "Unterstützte Formate zur Normalisierung: {formats}"
+
+  # --- Audio: Metadata Removal ---
+  audio_hub_card_metadata_title: "Metadaten Entfernen"
+  audio_hub_card_metadata_desc: "Entfernt ID3/Vorbis-Tags und eingebettete Cover ohne Neukodierung."
+  msg_audio_metadata_privacy_hint: "Entfernt Interpret, Album, Encoder, Kommentare und eingebettete Cover ohne Neukodierung."

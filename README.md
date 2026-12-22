@@ -52,7 +52,7 @@ Shrink large video files, downscale resolutions (1080p, 720p, 480p), convert con
 </details>
 
 ### 🎵 Audio
-Compress audio libraries, convert formats, extract audio from videos, and normalize volume levels for streaming or podcasts.
+Compress audio libraries, convert formats, extract audio from videos, normalize volume levels for streaming or podcasts, and remove metadata.
 
 <details>
 <summary><strong>Supported formats & technical details</strong></summary>
@@ -61,6 +61,7 @@ Compress audio libraries, convert formats, extract audio from videos, and normal
 - **Compression:** Bitrate-mapped quality scaling for lossy formats (`MP3`, `M4A`, `AAC`, `OGG`, `OPUS`); lossless/legacy formats (`FLAC`, `WAV`, `WMA`, `AIFF`) are copied untouched, and originals are kept if re-encoding does not save space.
 - **Video-to-Audio Extraction:** Extract audio tracks from single videos or entire folders into `MP3`, `M4A`, `OPUS`, `OGG`, `FLAC`, or `WAV`, safely skipping silent videos.
 - **Volume Normalization (EBU R128):** Batch loudness normalization using FFmpeg's `loudnorm` filter with presets for **Music / Streaming (`-14 LUFS`)**, **Podcast / Voice (`-16 LUFS`)**, and **Broadcast / Standard (`-23 LUFS`)**, preserving original formats and sample rates.
+- **Metadata Removal:** Strips ID3/Vorbis tags (artist, album, encoder, comments), chapters, and embedded cover art without re-encoding (`-c:a copy`), preserving original formats and audio stream quality.
 </details>
 
 ---

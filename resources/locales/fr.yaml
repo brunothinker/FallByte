@@ -228,3 +228,8 @@ strings:
   preset_loudness_broadcast: "Diffusion (-23 LUFS)"
   msg_normalizing_progress: "Normalisation : [{current}/{total}] - {filename}"
   msg_supported_formats_notice_normalization: "Formats pris en charge pour la normalisation : {formats}"
+
+  # --- Audio: Metadata Removal ---
+  audio_hub_card_metadata_title: "Supprimer les Métadonnées"
+  audio_hub_card_metadata_desc: "Supprimez les tags ID3/Vorbis et les pochettes intégrées sans réencodage."
+  msg_audio_metadata_privacy_hint: "Supprime l'artiste, l'album, l'encodeur, les commentaires et la pochette intégrée sans réencodage."

@@ -228,3 +228,8 @@ strings:
   preset_loudness_broadcast: "放送 (-23 LUFS)"
   msg_normalizing_progress: "正規化中: [{current}/{total}] - {filename}"
   msg_supported_formats_notice_normalization: "正規化対応フォーマット: {formats}"
+
+  # --- Audio: Metadata Removal ---
+  audio_hub_card_metadata_title: "メタデータを削除"
+  audio_hub_card_metadata_desc: "再エンコードせずに ID3/Vorbis タグと埋め込みカバーアートを削除します。"
+  msg_audio_metadata_privacy_hint: "再エンコードせずにアーティスト、アルバム、エンコーダー、コメント、埋め込みカバーアートを削除します。"

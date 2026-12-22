@@ -228,3 +228,8 @@ strings:
   preset_loudness_broadcast: "방송 (-23 LUFS)"
   msg_normalizing_progress: "정규화 중: [{current}/{total}] - {filename}"
   msg_supported_formats_notice_normalization: "정규화 지원 형식: {formats}"
+
+  # --- Audio: Metadata Removal ---
+  audio_hub_card_metadata_title: "메타데이터 제거"
+  audio_hub_card_metadata_desc: "재인코딩 없이 ID3/Vorbis 태그와 포함된 앨범 아트를 제거합니다."
+  msg_audio_metadata_privacy_hint: "재인코딩 없이 아티스트, 앨범, 인코더, 댓글 및 포함된 앨범 아트를 제거합니다."

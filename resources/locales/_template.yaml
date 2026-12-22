@@ -228,3 +228,8 @@ strings:
   preset_loudness_broadcast: ""
   msg_normalizing_progress: ""
   msg_supported_formats_notice_normalization: ""
+
+  # --- Audio: Metadata Removal ---
+  audio_hub_card_metadata_title: ""
+  audio_hub_card_metadata_desc: ""
+  msg_audio_metadata_privacy_hint: ""

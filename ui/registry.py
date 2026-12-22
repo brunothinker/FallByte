@@ -8,6 +8,7 @@ import flet as ft
 from ui.pages.audio_compression_page import create_audio_compression_page
 from ui.pages.audio_conversion_page import create_audio_conversion_page
 from ui.pages.audio_extraction_page import create_audio_extraction_page
+from ui.pages.audio_metadata_page import create_audio_metadata_page
 from ui.pages.audio_normalization_page import create_audio_normalization_page
 from ui.pages.home_page import create_home_page
 from ui.pages.image_compression_page import create_compression_page
@@ -184,6 +185,14 @@ _AUDIO_OPTIONS: list[ModuleOption] = [
         icon=ft.Icons.EQUALIZER,
         route_key="audio_normalization",
         builder=create_audio_normalization_page,
+    ),
+    ModuleOption(
+        id="audio_metadata",
+        title_key="audio_hub_card_metadata_title",
+        desc_key="audio_hub_card_metadata_desc",
+        icon=ft.Icons.PRIVACY_TIP_OUTLINED,
+        route_key="audio_metadata",
+        builder=create_audio_metadata_page,
     ),
 ]
 

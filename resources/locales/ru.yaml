@@ -228,3 +228,8 @@ strings:
   preset_loudness_broadcast: "Эфир (-23 LUFS)"
   msg_normalizing_progress: "Нормализация: [{current}/{total}] - {filename}"
   msg_supported_formats_notice_normalization: "Поддерживаемые форматы для нормализации: {formats}"
+
+  # --- Audio: Metadata Removal ---
+  audio_hub_card_metadata_title: "Удалить метаданные"
+  audio_hub_card_metadata_desc: "Удаляет теги ID3/Vorbis и встроенные обложки без перекодирования."
+  msg_audio_metadata_privacy_hint: "Удаляет исполнителя, альбом, кодировщик, комментарии и встроенную обложку без перекодирования."
