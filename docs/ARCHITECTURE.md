@@ -66,7 +66,7 @@ FallByte/
 ├── src/                     # Core domain & media processing engine (zero imports from ui/)
 │   ├── formats.py           # Supported extensions, target formats, and uncompressible format sets
 │   ├── image/               # Image compression, conversion, resize, and metadata removal
-│   ├── video/               # Video compression, conversion, downscale, and track remuxing
+│   ├── video/               # Video compression, conversion, downscale, track remuxing, and metadata removal
 │   ├── audio/               # Audio compression, conversion, extraction, and EBU R128 normalization
 │   └── utils/               # Batch runner, FileResult, binary_manager, config_manager, naming, cleanup
 ├── tests/                   # Pytest suite mirroring src/ and ui/
@@ -98,6 +98,7 @@ FallByte/
 - **Binary Management (`src/utils/binary_manager.py`):** Resolves the bundled static `ffmpeg` binary inside `resources/bin/` (and inside PyInstaller's `sys._MEIPASS` bundle when packaged).
 - **Image Pixel Limit (`src/image/utils/image_limits.py`):** Raises Pillow's `Image.MAX_IMAGE_PIXELS` from its server-oriented ~89.5 MP default to `250_000_000` (500 MP hard error ceiling, ~2 GB max RGBA buffer) and silences `DecompressionBombWarning` so local desktop workflows (high-resolution photography, panoramas, scans, and 3D renders) succeed without false alarms. Images exceeding the ceiling raise `Image.DecompressionBombError`, which all four image workers catch explicitly to log `<filename>: image too large (<X.X> MP)`.
 - **Hybrid JPEG Metadata Stripping (`src/image/utils/jpeg_lossless_metadata.py`):** Unrotated JPEGs (`EXIF Orientation` absent or `1`) have metadata segments (`APP1` EXIF/XMP/GPS, `APP2` ICC, `APP13` IPTC, `COM`) stripped directly from the bitstream without re-encoding DCT coefficients, avoiding generational quality loss and file bloat while preserving `APP0` (JFIF) and `APP14` (Adobe color transform). Rotated JPEGs (`Orientation` `2..8`) fall back to `ImageOps.exif_transpose` + re-encode so orientation is baked into pixel layout before tags are removed. ICC profiles are stripped across all formats by privacy policy.
+- **Lossless Video Metadata Removal (`src/video/video_file_metadata.py`):** Remuxes with `-c copy` into the same container. Global tags and chapters are read from a temporary chapters-only FFmetadata file (`-map_metadata -1` would also erase chapter titles), per-stream tags are dropped, and only audio/subtitle language and title, plus the tags Matroska requires for fonts, are restored. Data streams, cover art, and non-font attachments are not mapped. No strategy drops subtitles: if they cannot be copied, the file fails.
 - **Two-Pass Linear Loudness Normalization (`src/audio/audio_file_normalization.py`):** Runs a Pass-1 EBU R128 measurement (`print_format=json` -> `-f null -`) mapped to 0-50% progress, then injects `measured_*` parameters and `linear=true` in Pass 2 (50-100% progress) so uniform linear gain preserves track dynamics. Falls back automatically to single-pass dynamic `loudnorm` if Pass 1 yields non-finite metrics (such as silent tracks).
 
 ### Presentation & Controllers (`ui/`)

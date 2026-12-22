@@ -192,6 +192,9 @@ strings:
   # --- Video: Track Selection ---
   video_hub_card_tracks_title: "选择音轨与字幕"
   video_hub_card_tracks_desc: "通过无损混流保留选定的音轨和字幕轨道。"
+  video_hub_card_metadata_title: "移除元数据"
+  video_hub_card_metadata_desc: "无需重新编码即可移除 GPS、相机、日期和软件标签。"
+  msg_video_metadata_privacy_hint: "无需重新编码即可移除 GPS、设备、日期、软件标签、数据轨道和封面。"
   lbl_audio_tracks: "音轨"
   lbl_subtitle_tracks: "字幕轨道"
   msg_inspecting_tracks: "正在检查轨道..."

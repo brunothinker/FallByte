@@ -18,6 +18,7 @@ from ui.pages.media_hub_page import create_media_hub_page
 from ui.pages.video_compression_page import create_video_compression_page
 from ui.pages.video_conversion_page import create_video_conversion_page
 from ui.pages.video_downscale_page import create_video_downscale_page
+from ui.pages.video_metadata_page import create_video_metadata_page
 from ui.pages.video_tracks_page import create_video_tracks_page
 
 
@@ -140,6 +141,14 @@ _VIDEO_OPTIONS: list[ModuleOption] = [
         icon=ft.Icons.SUBTITLES,
         route_key="video_tracks",
         builder=create_video_tracks_page,
+    ),
+    ModuleOption(
+        id="video_metadata",
+        title_key="video_hub_card_metadata_title",
+        desc_key="video_hub_card_metadata_desc",
+        icon=ft.Icons.PRIVACY_TIP_OUTLINED,
+        route_key="video_metadata",
+        builder=create_video_metadata_page,
     ),
 ]
 

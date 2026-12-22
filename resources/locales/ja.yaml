@@ -192,6 +192,9 @@ strings:
   # --- Video: Track Selection ---
   video_hub_card_tracks_title: "音声・字幕トラック選択"
   video_hub_card_tracks_desc: "選択した音声と字幕トラックを無劣化リマックスで残します。"
+  video_hub_card_metadata_title: "メタデータ削除"
+  video_hub_card_metadata_desc: "再エンコードせずに GPS、カメラ、日時、ソフトウェア情報を削除します。"
+  msg_video_metadata_privacy_hint: "再エンコードせずに GPS、端末、日時、ソフトウェア情報、データトラック、カバー画像を削除します。"
   lbl_audio_tracks: "音声トラック"
   lbl_subtitle_tracks: "字幕トラック"
   msg_inspecting_tracks: "トラックを確認中..."

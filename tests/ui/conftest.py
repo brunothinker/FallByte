@@ -124,6 +124,16 @@ SPECS = [
         "has_cancel_event": True,
         "in_name": "photo.png",
     },
+    {
+        "id": "video-metadata",
+        "module": "ui.controllers.video_metadata_controller",
+        "cls": "VideoMetadataController",
+        "file_engine": "file_metadata_remover",
+        "dir_engine": "directory_metadata_remover",
+        "params": None,
+        "has_cancel_event": True,
+        "in_name": "clip.mp4",
+    },
 ]
 
 

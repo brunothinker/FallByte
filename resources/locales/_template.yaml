@@ -192,6 +192,9 @@ strings:
   # --- Video: Track Selection ---
   video_hub_card_tracks_title: ""
   video_hub_card_tracks_desc: ""
+  video_hub_card_metadata_title: ""
+  video_hub_card_metadata_desc: ""
+  msg_video_metadata_privacy_hint: ""
   lbl_audio_tracks: ""
   lbl_subtitle_tracks: ""
   msg_inspecting_tracks: ""

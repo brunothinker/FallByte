@@ -759,6 +759,7 @@ EXPECTED_SINGLE_FILE_NAME = {
     "image-metadata": "photo_clean.png",
     "video-compression": "clip_compressed.mp4",
     "video-conversion": "clip_converted.mp4",
+    "video-metadata": "clip_clean.mp4",
     "audio-compression": "track_compressed.mp3",
     "audio-conversion": "track_converted.opus",
     "audio-extraction": "clip_extracted.mp3",

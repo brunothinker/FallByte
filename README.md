@@ -38,7 +38,7 @@ Compress, convert, resize, and strip sensitive metadata (EXIF, GPS) from single 
 </details>
 
 ### 🎬 Videos
-Shrink large video files, downscale resolutions (1080p, 720p, 480p), convert containers, and strip unwanted audio or subtitle tracks.
+Shrink large video files, downscale resolutions (1080p, 720p, 480p), convert containers, strip unwanted audio or subtitle tracks, and remove sensitive metadata.
 
 <details>
 <summary><strong>Supported formats & technical details</strong></summary>
@@ -48,6 +48,7 @@ Shrink large video files, downscale resolutions (1080p, 720p, 480p), convert con
 - **Compression & HEVC 10-bit / HDR:** Quality scale mapped to CRF/qscale while keeping the original container. Preserves 10-bit HEVC (`yuv420p10le`) via `libx265` (with 8-bit H.264 fallback) and applies `hvc1` tags on `MP4`/`MOV` for broad playback compatibility.
 - **Resolution Downscaling:** Scale down to **1080p**, **720p**, or **480p** preserving aspect ratios with even pixel dimensions, copying videos already at or below the target resolution untouched.
 - **Audio & Subtitle Track Selection:** Inspect embedded streams (language, codec, channel layout, `Default`/`Forced` tags) and export a clean copy keeping only selected tracks via lossless stream remuxing (`-c copy`).
+- **Metadata Removal:** Strips location, device, date, and software tags, data tracks (GPS/sensor telemetry, timecode), cover art, and non-font attachments without re-encoding, keeping the original container. Subtitles, chapters, audio and subtitle track names and languages, and embedded fonts are preserved. Data written inside the video bitstream (H.264/HEVC SEI) or as subtitle text is not removed.
 </details>
 
 ### 🎵 Audio

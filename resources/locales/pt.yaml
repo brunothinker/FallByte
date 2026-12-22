@@ -192,6 +192,9 @@ strings:
   # --- Video: Track Selection ---
   video_hub_card_tracks_title: "Selecionar Áudio e Legendas"
   video_hub_card_tracks_desc: "Mantenha as faixas de áudio e legendas desejadas em remux sem perdas."
+  video_hub_card_metadata_title: "Remover Metadados"
+  video_hub_card_metadata_desc: "Remova GPS, câmera, data e tags de software sem recodificar."
+  msg_video_metadata_privacy_hint: "Remove GPS, aparelho, datas, tags de software, faixas de dados e capa sem recodificar."
   lbl_audio_tracks: "Faixas de Áudio"
   lbl_subtitle_tracks: "Faixas de Legenda"
   msg_inspecting_tracks: "Inspecionando faixas..."

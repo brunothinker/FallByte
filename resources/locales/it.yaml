@@ -192,6 +192,9 @@ strings:
   # --- Video: Track Selection ---
   video_hub_card_tracks_title: "Seleziona Audio e Sottotitoli"
   video_hub_card_tracks_desc: "Mantieni le tracce audio e sottotitoli selezionate in un remux senza perdita."
+  video_hub_card_metadata_title: "Rimuovi metadati"
+  video_hub_card_metadata_desc: "Rimuovi GPS, fotocamera, data e tag software senza ricodifica."
+  msg_video_metadata_privacy_hint: "Rimuove GPS, dispositivo, date, tag software, tracce dati e copertina senza ricodifica."
   lbl_audio_tracks: "Tracce audio"
   lbl_subtitle_tracks: "Tracce sottotitoli"
   msg_inspecting_tracks: "Ispezione tracce..."

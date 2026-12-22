@@ -113,6 +113,7 @@ def test_module_registry_route_and_active_state_resolution():
         "video_conversion",
         "video_compression",
         "video_downscale",
+        "video_metadata",
         "video_tracks",
         "audio_conversion",
         "audio_compression",
@@ -127,6 +128,7 @@ def test_module_registry_route_and_active_state_resolution():
     assert resolve_active_module_id("image_resize") == "image"
     assert resolve_active_module_id("image_metadata") == "image"
     assert resolve_active_module_id("video_compression") == "video"
+    assert resolve_active_module_id("video_metadata") == "video"
     assert resolve_active_module_id("audio_hub") == "audio"
     assert resolve_active_module_id("audio_normalization") == "audio"
     assert resolve_active_module_id("unknown_route") == ""
