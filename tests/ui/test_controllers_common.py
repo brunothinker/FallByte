@@ -763,6 +763,7 @@ EXPECTED_SINGLE_FILE_NAME = {
     "audio-compression": "track_compressed.mp3",
     "audio-conversion": "track_converted.opus",
     "audio-extraction": "clip_extracted.mp3",
+    "audio-metadata": "track_clean.mp3",
 }
 
 

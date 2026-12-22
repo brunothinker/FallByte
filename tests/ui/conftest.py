@@ -134,6 +134,16 @@ SPECS = [
         "has_cancel_event": True,
         "in_name": "clip.mp4",
     },
+    {
+        "id": "audio-metadata",
+        "module": "ui.controllers.audio_metadata_controller",
+        "cls": "AudioMetadataController",
+        "file_engine": "file_metadata_remover",
+        "dir_engine": "directory_metadata_remover",
+        "params": None,
+        "has_cancel_event": True,
+        "in_name": "track.mp3",
+    },
 ]
 
 

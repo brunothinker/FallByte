@@ -117,6 +117,7 @@ def test_module_registry_route_and_active_state_resolution():
         "video_tracks",
         "audio_conversion",
         "audio_compression",
+        "audio_metadata",
         "audio_extraction",
         "audio_normalization",
     ):
@@ -131,6 +132,7 @@ def test_module_registry_route_and_active_state_resolution():
     assert resolve_active_module_id("video_metadata") == "video"
     assert resolve_active_module_id("audio_hub") == "audio"
     assert resolve_active_module_id("audio_normalization") == "audio"
+    assert resolve_active_module_id("audio_metadata") == "audio"
     assert resolve_active_module_id("unknown_route") == ""
 
 
