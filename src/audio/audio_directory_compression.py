@@ -20,6 +20,7 @@ def directory_compressor(
     quality: int = 80,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
+    remove_metadata: bool = False,
 ) -> dict[str, Any]:
     """Scans an input directory for audio files and compresses each file to output_dir.
 
@@ -52,6 +53,7 @@ def directory_compressor(
             quality=quality,
             cancel_event=cancel_event,
             file_progress_callback=bridge.on_file_progress,
+            remove_metadata=remove_metadata,
         )
 
     reserved_paths: set[str] = set()

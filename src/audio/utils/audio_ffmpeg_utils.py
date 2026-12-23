@@ -25,6 +25,28 @@ logger = logging.getLogger(__name__)
 # Single primary audio stream, ignoring embedded cover art (-vn), subtitles, and data.
 SAFE_AUDIO_MAP: list[str] = ["-map", "0:a:0", "-vn", "-sn", "-dn"]
 
+# Strip global tags, stream tags, and chapters; +bitexact prevents FFmpeg encoder tags.
+METADATA_STRIP_ARGS: list[str] = [
+    "-map_metadata",
+    "-1",
+    "-map_metadata:s",
+    "-1",
+    "-map_chapters",
+    "-1",
+    "-fflags",
+    "+bitexact",
+    "-flags:a",
+    "+bitexact",
+]
+
+
+def metadata_container_flags(target_fmt: str) -> list[str]:
+    """Container-specific muxer flags to avoid writing empty headers when stripping tags."""
+    fmt = target_fmt.lower().lstrip(".")
+    if fmt == "mp3":
+        return ["-write_id3v1", "0", "-id3v2_version", "0"]
+    return []
+
 # Input options that help recover damaged headers or broken timestamps.
 RESCUE_INPUT_ARGS: list[str] = ["-fflags", "+genpts", "-err_detect", "ignore_err"]
 

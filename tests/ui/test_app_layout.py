@@ -267,7 +267,11 @@ def test_state_persists_across_theme_and_language_rebuild(tmp_workspace, mock_pa
         (
             "audio_normalization",
             {"preset": "podcast"},
-            {"preset": "podcast"},
+            {
+                "preset": "podcast",
+                "light_compression": False,
+                "remove_metadata": False,
+            },
         ),
     ],
 )

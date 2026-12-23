@@ -62,6 +62,8 @@ def directory_extractor(
     target_format: str,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> dict[str, Any]:
     """Scans an input directory for video files and extracts each audio track.
 
@@ -97,6 +99,8 @@ def directory_extractor(
             target_format=target_fmt,
             cancel_event=cancel_event,
             file_progress_callback=bridge.on_file_progress,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )
 
     def build_destination(src_file: Path, session_out_dir: Path) -> Path:

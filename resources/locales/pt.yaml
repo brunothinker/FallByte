@@ -233,3 +233,8 @@ strings:
   audio_hub_card_metadata_title: "Remover Metadados"
   audio_hub_card_metadata_desc: "Remova tags ID3/Vorbis e capas incorporadas sem recodificar."
   msg_audio_metadata_privacy_hint: "Remove artista, álbum, codificador, comentários e capa incorporada sem recodificar."
+
+  lbl_audio_light_compression: "Compressão leve"
+  tooltip_audio_light_compression: "Aplica compressão leve de alta qualidade durante o processamento."
+  lbl_audio_remove_metadata: "Remover metadados"
+  tooltip_audio_remove_metadata: "Remove tags ID3/Vorbis, capítulos e capa embutida durante o processamento."

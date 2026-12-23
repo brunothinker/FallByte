@@ -233,3 +233,8 @@ strings:
   audio_hub_card_metadata_title: "메타데이터 제거"
   audio_hub_card_metadata_desc: "재인코딩 없이 ID3/Vorbis 태그와 포함된 앨범 아트를 제거합니다."
   msg_audio_metadata_privacy_hint: "재인코딩 없이 아티스트, 앨범, 인코더, 댓글 및 포함된 앨범 아트를 제거합니다."
+
+  lbl_audio_light_compression: "가벼운 압축"
+  tooltip_audio_light_compression: "처리 중 고품질의 가벼운 압축을 적용합니다."
+  lbl_audio_remove_metadata: "메타데이터 제거"
+  tooltip_audio_remove_metadata: "처리 중 ID3/Vorbis 태그, 챕터 및 내장 커버 아트를 제거합니다."

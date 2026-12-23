@@ -5,12 +5,15 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
+from src.audio.audio_file_metadata import file_metadata_remover
 from src.audio.utils.audio_ffmpeg_utils import (
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     SAFE_AUDIO_MAP,
     base_command,
     get_audio_codec_args,
     is_same_file,
+    metadata_container_flags,
     probe_audio_streams,
     run_audio_strategies,
 )
@@ -29,6 +32,7 @@ def _build_strategies(
     target_ext: str,
     quality: int,
     channels: int = 2,
+    remove_metadata: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds ordered (label, command) strategies for audio compression."""
     out = [str(tmp_path)]
@@ -36,12 +40,18 @@ def _build_strategies(
         target_ext, quality=quality, channels=channels
     )
     stereo_codec_args = get_audio_codec_args(target_ext, quality=quality, channels=2)
+    strip_args = (
+        [*METADATA_STRIP_ARGS, *metadata_container_flags(target_ext)]
+        if remove_metadata
+        else []
+    )
 
     return [
         (
             "standard audio compression",
             base_command(ffmpeg_bin, input_path)
             + SAFE_AUDIO_MAP
+            + strip_args
             + primary_codec_args
             + out,
         ),
@@ -49,6 +59,7 @@ def _build_strategies(
             "rescue stereo compression",
             base_command(ffmpeg_bin, input_path, RESCUE_INPUT_ARGS)
             + SAFE_AUDIO_MAP
+            + strip_args
             + ["-ac", "2"]
             + stereo_codec_args
             + out,
@@ -62,6 +73,7 @@ def file_compressor(
     quality: int = 80,
     cancel_event: threading.Event | None = None,
     file_progress_callback: Callable[[float, float, float, float], None] | None = None,
+    remove_metadata: bool = False,
 ) -> FileResult:
     """Compresses a single audio file while preserving its original container/format.
 
@@ -102,6 +114,13 @@ def file_compressor(
             return FileResult.failed()
 
         if fmt_upper in UNCOMPRESSIBLE_AUDIO_FORMATS:
+            if remove_metadata:
+                return file_metadata_remover(
+                    input_path=input_path,
+                    output_path=output_path,
+                    cancel_event=cancel_event,
+                    file_progress_callback=file_progress_callback,
+                )
             return copy_original_file_atomically(
                 input_path,
                 output_path,
@@ -124,6 +143,7 @@ def file_compressor(
             target_ext,
             quality,
             channels=info.channels,
+            remove_metadata=remove_metadata,
         )
 
         def _inner_progress(out_time: float, fps: float, speed: float) -> None:
@@ -146,6 +166,13 @@ def file_compressor(
         output_size = tmp_path.stat().st_size
         if output_size >= original_size:
             tmp_path.unlink(missing_ok=True)
+            if remove_metadata:
+                return file_metadata_remover(
+                    input_path=input_path,
+                    output_path=output_path,
+                    cancel_event=cancel_event,
+                    file_progress_callback=file_progress_callback,
+                )
             return copy_original_file_atomically(
                 input_path,
                 output_path,

@@ -233,3 +233,8 @@ strings:
   audio_hub_card_metadata_title: ""
   audio_hub_card_metadata_desc: ""
   msg_audio_metadata_privacy_hint: ""
+
+  lbl_audio_light_compression: ""
+  tooltip_audio_light_compression: ""
+  lbl_audio_remove_metadata: ""
+  tooltip_audio_remove_metadata: ""

@@ -35,6 +35,8 @@ def directory_normalizer(
     preset_key: str = DEFAULT_LOUDNESS_PRESET,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> dict[str, Any]:
     """Normalizes perceived loudness across all supported audio files in a directory.
 
@@ -66,6 +68,8 @@ def directory_normalizer(
             preset_key=preset_key,
             cancel_event=cancel_event,
             file_progress_callback=bridge.on_file_progress,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )
 
     reserved_paths: set[str] = set()

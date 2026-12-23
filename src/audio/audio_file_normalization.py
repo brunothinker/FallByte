@@ -29,8 +29,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
+from src.audio.audio_file_metadata import file_metadata_remover
 from src.audio.utils.audio_ffmpeg_utils import (
     CANCEL_POLL_INTERVAL,
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     SAFE_AUDIO_MAP,
     STDERR_TAIL_BUFFER_SIZE,
@@ -43,6 +45,7 @@ from src.audio.utils.audio_ffmpeg_utils import (
     base_command,
     get_audio_codec_args,
     is_same_file,
+    metadata_container_flags,
     probe_audio_streams,
     run_audio_strategies,
 )
@@ -52,6 +55,8 @@ from src.utils.cleanup import copy_original_file_atomically
 from src.utils.file_result import FileResult
 
 logger = logging.getLogger(__name__)
+
+LIGHT_COMPRESSION_QUALITY = 85
 
 _LOUDNORM_JSON_RE = re.compile(r'\{[^{}]*"input_i"[^{}]*\}', re.DOTALL)
 
@@ -287,6 +292,8 @@ def _build_strategies(
     sample_rate: int,
     source_bitrate_kbps: int | None = None,
     measurement: LoudnormMeasurement | None = None,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds ordered (label, command) strategies applying EBU R128 `loudnorm`."""
     out = [str(tmp_path)]
@@ -296,9 +303,10 @@ def _build_strategies(
         else preset.to_filter_arg()
     )
     filter_args = ["-af", filter_expr]
+    quality = LIGHT_COMPRESSION_QUALITY if light_compression else None
     codec_args = get_audio_codec_args(
         target_fmt,
-        quality=None,
+        quality=quality,
         channels=channels,
         source_bitrate_kbps=source_bitrate_kbps,
     )
@@ -313,18 +321,24 @@ def _build_strategies(
 
     rescue_codec_args = get_audio_codec_args(
         target_fmt,
-        quality=None,
+        quality=quality,
         channels=2,
         source_bitrate_kbps=source_bitrate_kbps,
     )
 
     mode_label = "linear loudnorm" if measurement is not None else "single-pass loudnorm"
+    strip_args = (
+        [*METADATA_STRIP_ARGS, *metadata_container_flags(target_fmt)]
+        if remove_metadata
+        else []
+    )
 
     return [
         (
             f"standard {mode_label}",
             base_command(ffmpeg_bin, input_path)
             + SAFE_AUDIO_MAP
+            + strip_args
             + filter_args
             + rate_args
             + codec_args
@@ -334,6 +348,7 @@ def _build_strategies(
             f"rescue stereo {mode_label}",
             base_command(ffmpeg_bin, input_path, RESCUE_INPUT_ARGS)
             + SAFE_AUDIO_MAP
+            + strip_args
             + filter_args
             + ["-ac", "2"]
             + rate_args
@@ -349,6 +364,8 @@ def file_normalizer(
     preset_key: str = DEFAULT_LOUDNESS_PRESET,
     cancel_event: threading.Event | None = None,
     file_progress_callback: Callable[[float, float, float, float], None] | None = None,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> FileResult:
     """Normalizes perceived loudness of an audio file using two-pass EBU R128 `loudnorm`.
 
@@ -427,6 +444,13 @@ def file_normalizer(
             progress_callback=_pass1_progress,
         )
         if pass1.is_silent:
+            if remove_metadata:
+                return file_metadata_remover(
+                    input_path=input_path,
+                    output_path=output_path,
+                    cancel_event=cancel_event,
+                    file_progress_callback=file_progress_callback,
+                )
             return copy_original_file_atomically(
                 input_path,
                 output_path,
@@ -458,6 +482,8 @@ def file_normalizer(
             sample_rate=info.sample_rate,
             source_bitrate_kbps=info.bitrate_kbps,
             measurement=measurement,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )
 
         def _pass2_progress(out_time: float, fps: float, speed: float) -> None:

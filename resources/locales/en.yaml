@@ -233,3 +233,8 @@ strings:
   audio_hub_card_metadata_title: "Remove Metadata"
   audio_hub_card_metadata_desc: "Remove ID3/Vorbis tags and embedded cover art without re-encoding."
   msg_audio_metadata_privacy_hint: "Removes artist, album, encoder, comments, and embedded cover art without re-encoding."
+
+  lbl_audio_light_compression: "Light compression"
+  tooltip_audio_light_compression: "Apply light high-quality compression during processing."
+  lbl_audio_remove_metadata: "Remove metadata"
+  tooltip_audio_remove_metadata: "Strip ID3/Vorbis tags, chapters, and embedded cover art during processing."

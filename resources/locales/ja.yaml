@@ -233,3 +233,8 @@ strings:
   audio_hub_card_metadata_title: "メタデータを削除"
   audio_hub_card_metadata_desc: "再エンコードせずに ID3/Vorbis タグと埋め込みカバーアートを削除します。"
   msg_audio_metadata_privacy_hint: "再エンコードせずにアーティスト、アルバム、エンコーダー、コメント、埋め込みカバーアートを削除します。"
+
+  lbl_audio_light_compression: "軽度な圧縮"
+  tooltip_audio_light_compression: "処理時に高品質で軽度な圧縮を適用します。"
+  lbl_audio_remove_metadata: "メタデータを削除"
+  tooltip_audio_remove_metadata: "処理時にID3/Vorbisタグ、チャプター、埋め込みアートワークを削除します。"

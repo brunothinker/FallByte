@@ -5,18 +5,23 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
+from src.audio.audio_file_metadata import file_metadata_remover
 from src.audio.utils.audio_ffmpeg_utils import (
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     SAFE_AUDIO_MAP,
     base_command,
     get_audio_codec_args,
     is_same_file,
+    metadata_container_flags,
     probe_audio_streams,
     run_audio_strategies,
 )
 from src.utils.binary_manager import get_ffmpeg_path
 from src.utils.cleanup import copy_original_file_atomically
 from src.utils.file_result import FileResult
+
+LIGHT_COMPRESSION_QUALITY = 85
 
 logger = logging.getLogger(__name__)
 
@@ -26,20 +31,33 @@ def _build_strategies(
     input_path: Path,
     tmp_path: Path,
     target_fmt: str,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds ordered (label, command) strategies targeting a temporary audio file."""
     out = [str(tmp_path)]
-    codec_args = get_audio_codec_args(target_fmt, quality=None)
+    quality = LIGHT_COMPRESSION_QUALITY if light_compression else None
+    codec_args = get_audio_codec_args(target_fmt, quality=quality)
+    strip_args = (
+        [*METADATA_STRIP_ARGS, *metadata_container_flags(target_fmt)]
+        if remove_metadata
+        else []
+    )
 
     strategies: list[tuple[str, list[str]]] = [
         (
             "standard audio transcode",
-            base_command(ffmpeg_bin, input_path) + SAFE_AUDIO_MAP + codec_args + out,
+            base_command(ffmpeg_bin, input_path)
+            + SAFE_AUDIO_MAP
+            + strip_args
+            + codec_args
+            + out,
         ),
         (
             "rescue stereo transcode",
             base_command(ffmpeg_bin, input_path, RESCUE_INPUT_ARGS)
             + SAFE_AUDIO_MAP
+            + strip_args
             + ["-ac", "2"]
             + codec_args
             + out,
@@ -54,6 +72,8 @@ def file_converter(
     target_format: str,
     cancel_event: threading.Event | None = None,
     file_progress_callback: Callable[[float, float, float, float], None] | None = None,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> FileResult:
     """Converts a single audio file to the specified target format using FFmpeg.
 
@@ -106,7 +126,14 @@ def file_converter(
             )
             return FileResult.failed()
 
-        if input_ext == target_fmt:
+        if input_ext == target_fmt and not light_compression:
+            if remove_metadata:
+                return file_metadata_remover(
+                    input_path=input_path,
+                    output_path=output_path,
+                    cancel_event=cancel_event,
+                    file_progress_callback=file_progress_callback,
+                )
             return copy_original_file_atomically(
                 input_path,
                 output_path,
@@ -127,6 +154,8 @@ def file_converter(
             input_path,
             tmp_path,
             target_fmt,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )
 
         def _inner_progress(out_time: float, fps: float, speed: float) -> None:

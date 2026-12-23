@@ -8,10 +8,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 from src.audio.utils.audio_ffmpeg_utils import (
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     SAFE_AUDIO_MAP,
     base_command,
     is_same_file,
+    metadata_container_flags,
     probe_audio_streams,
     run_audio_strategies,
 )
@@ -20,22 +22,8 @@ from src.utils.file_result import FileResult
 
 logger = logging.getLogger(__name__)
 
-# Strip global tags, stream tags, and chapters; keep audio bitstream untouched.
-# +bitexact prevents FFmpeg from writing its own encoder/software tags.
-_STRIP_ARGS: list[str] = [
-    "-map_metadata",
-    "-1",
-    "-map_metadata:s",
-    "-1",
-    "-map_chapters",
-    "-1",
-    "-c:a",
-    "copy",
-    "-fflags",
-    "+bitexact",
-    "-flags:a",
-    "+bitexact",
-]
+# Strip tags and chapters while keeping the audio bitstream untouched.
+_STRIP_ARGS: list[str] = [*METADATA_STRIP_ARGS, "-c:a", "copy"]
 
 
 def _container_flags(target_fmt: str) -> list[str]:
@@ -45,10 +33,7 @@ def _container_flags(target_fmt: str) -> list[str]:
         return ["-movflags", "+faststart"]
     if fmt == "aac":
         return ["-f", "adts"]
-    if fmt == "mp3":
-        # Avoid writing an empty ID3v2 header when all tags are stripped.
-        return ["-write_id3v1", "0", "-id3v2_version", "0"]
-    return []
+    return metadata_container_flags(fmt)
 
 
 def _build_strategies(

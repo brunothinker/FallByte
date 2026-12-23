@@ -25,13 +25,20 @@ class AudioExtractionOptions:
 
     target_format: str
     stream_index: int | None = None
+    light_compression: bool = False
+    remove_metadata: bool = False
 
 
-def _resolve_params(params: Any) -> tuple[str, int | None]:
+def _resolve_params(params: Any) -> tuple[str, int | None, bool, bool]:
     """Normalizes either an AudioExtractionOptions or a raw format string."""
     if isinstance(params, AudioExtractionOptions):
-        return params.target_format.lower(), params.stream_index
-    return str(params).lower(), None
+        return (
+            params.target_format.lower(),
+            params.stream_index,
+            bool(params.light_compression),
+            bool(params.remove_metadata),
+        )
+    return str(params).lower(), None, False, False
 
 
 def _pick_default_track_index(tracks: list[MediaTrack]) -> int:
@@ -140,7 +147,7 @@ class AudioExtractionController(BaseController):
             _safe_update(lbl_status)
 
     def build_output_path(self, input_path: Path, output_dir: Path, params: Any) -> Path:
-        target_fmt, _ = _resolve_params(params)
+        target_fmt, _, _, _ = _resolve_params(params)
         return unique_extraction_output_path(
             input_path=input_path,
             output_dir=output_dir,
@@ -154,7 +161,7 @@ class AudioExtractionController(BaseController):
         params: Any,
         progress_cb: ProgressCallback,
     ) -> FileResult:
-        target_fmt, stream_index = _resolve_params(params)
+        target_fmt, stream_index, light_compression, remove_metadata = _resolve_params(params)
         return file_extractor(
             input_path=input_path,
             output_path=output_path,
@@ -162,4 +169,6 @@ class AudioExtractionController(BaseController):
             cancel_event=self.cancel_event,
             file_progress_callback=progress_cb,
             stream_index=stream_index,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )

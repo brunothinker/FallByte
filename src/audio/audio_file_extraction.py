@@ -6,12 +6,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 from src.audio.utils.audio_ffmpeg_utils import (
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     SAFE_AUDIO_MAP,
     MediaTrack,
     base_command,
     get_audio_codec_args,
     is_same_file,
+    metadata_container_flags,
     probe_audio_streams,
     probe_audio_tracks,
     run_audio_strategies,
@@ -20,6 +22,8 @@ from src.utils.binary_manager import get_ffmpeg_path
 from src.utils.file_result import FileResult
 
 logger = logging.getLogger(__name__)
+
+LIGHT_COMPRESSION_QUALITY = 85
 
 
 def inspect_audio_tracks(
@@ -50,32 +54,45 @@ def _build_strategies(
     stream_index: int | None = None,
     channels: int = 2,
     source_bitrate_kbps: int | None = None,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds ordered (label, command) strategies targeting a temporary audio file."""
     out = [str(tmp_path)]
+    quality = LIGHT_COMPRESSION_QUALITY if light_compression else None
     codec_args = get_audio_codec_args(
         target_fmt,
-        quality=None,
+        quality=quality,
         channels=channels,
         source_bitrate_kbps=source_bitrate_kbps,
     )
     rescue_codec_args = get_audio_codec_args(
         target_fmt,
-        quality=None,
+        quality=quality,
         channels=2,
         source_bitrate_kbps=source_bitrate_kbps,
     )
     audio_map = _resolve_audio_map(stream_index)
+    strip_args = (
+        [*METADATA_STRIP_ARGS, *metadata_container_flags(target_fmt)]
+        if remove_metadata
+        else []
+    )
 
     strategies: list[tuple[str, list[str]]] = [
         (
             "standard audio extraction",
-            base_command(ffmpeg_bin, input_path) + audio_map + codec_args + out,
+            base_command(ffmpeg_bin, input_path)
+            + audio_map
+            + strip_args
+            + codec_args
+            + out,
         ),
         (
             "rescue stereo extraction",
             base_command(ffmpeg_bin, input_path, RESCUE_INPUT_ARGS)
             + audio_map
+            + strip_args
             + ["-ac", "2"]
             + rescue_codec_args
             + out,
@@ -91,6 +108,8 @@ def file_extractor(
     cancel_event: threading.Event | None = None,
     file_progress_callback: Callable[[float, float, float, float], None] | None = None,
     stream_index: int | None = None,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> FileResult:
     """Extracts an audio track from a single video file into target_format.
 
@@ -163,6 +182,8 @@ def file_extractor(
             stream_index=stream_index,
             channels=info.channels,
             source_bitrate_kbps=info.bitrate_for_stream(stream_index),
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )
 
         def _inner_progress(out_time: float, fps: float, speed: float) -> None:

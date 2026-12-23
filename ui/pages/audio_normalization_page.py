@@ -7,6 +7,7 @@ from src.audio.audio_file_normalization import DEFAULT_LOUDNESS_PRESET
 from ui.components.tool_page import build_tool_page
 from ui.controllers.audio_normalization_controller import (
     AudioNormalizationController,
+    AudioNormalizationOptions,
     normalizable_audio_formats,
 )
 from ui.i18n import t
@@ -49,6 +50,46 @@ def create_audio_normalization_page(
         ],
     )
 
+    cb_light_compression = ft.Checkbox(
+        label=t("lbl_audio_light_compression"),
+        value=bool(saved_opts.get("light_compression", False)),
+    )
+    cb_light_compression_hint = ft.Column(
+        spacing=0,
+        tight=True,
+        controls=[
+            cb_light_compression,
+            ft.Container(
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+                content=ft.Text(
+                    t("tooltip_audio_light_compression"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+            ),
+        ],
+    )
+
+    cb_remove_metadata = ft.Checkbox(
+        label=t("lbl_audio_remove_metadata"),
+        value=bool(saved_opts.get("remove_metadata", False)),
+    )
+    cb_remove_metadata_hint = ft.Column(
+        spacing=0,
+        tight=True,
+        controls=[
+            cb_remove_metadata,
+            ft.Container(
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+                content=ft.Text(
+                    t("tooltip_audio_remove_metadata"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+            ),
+        ],
+    )
+
     return build_tool_page(
         page=page,
         controller=AudioNormalizationController(),
@@ -56,9 +97,17 @@ def create_audio_normalization_page(
         formats=normalizable_audio_formats(),
         notice_key="msg_supported_formats_notice_normalization",
         source_mode="folder",
-        extra_controls=[dd_preset],
-        get_params=lambda: dd_preset.value or DEFAULT_LOUDNESS_PRESET,
+        extra_controls=[dd_preset, cb_light_compression_hint, cb_remove_metadata_hint],
+        get_params=lambda: AudioNormalizationOptions(
+            preset=dd_preset.value or DEFAULT_LOUDNESS_PRESET,
+            light_compression=bool(cb_light_compression.value),
+            remove_metadata=bool(cb_remove_metadata.value),
+        ),
         selected_paths=selected_paths,
         route_key=ROUTE_KEY,
-        get_state=lambda: {"preset": dd_preset.value or DEFAULT_LOUDNESS_PRESET},
+        get_state=lambda: {
+            "preset": dd_preset.value or DEFAULT_LOUDNESS_PRESET,
+            "light_compression": bool(cb_light_compression.value),
+            "remove_metadata": bool(cb_remove_metadata.value),
+        },
     )
