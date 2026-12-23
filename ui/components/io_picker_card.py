@@ -5,7 +5,7 @@ import flet as ft
 from ui.theme import get_color
 
 # Shared dimensions for the source/destination selection cards.
-CARD_WIDTH = 185
+CARD_WIDTH = 240
 CARD_HEIGHT = 125
 
 

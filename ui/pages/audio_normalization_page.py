@@ -12,7 +12,7 @@ from ui.controllers.audio_normalization_controller import (
     normalizable_audio_formats,
 )
 from ui.i18n import t
-from ui.theme import get_color
+from ui.theme import FORM_INNER_WIDTH, get_color
 
 ROUTE_KEY = "audio_normalization"
 
@@ -32,7 +32,7 @@ def create_audio_normalization_page(
     dd_preset = ft.Dropdown(
         label=t("lbl_loudness_preset"),
         value=initial_preset,
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),

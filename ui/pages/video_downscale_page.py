@@ -11,7 +11,7 @@ from ui.controllers.video_downscale_controller import (
     VideoDownscaleOptions,
 )
 from ui.i18n import t
-from ui.theme import get_color
+from ui.theme import FORM_INNER_WIDTH, get_color
 from ui.utils.format_utils import video_input_formats
 
 ROUTE_KEY = "video_downscale"
@@ -38,7 +38,7 @@ def create_video_downscale_page(
     dd_resolution = ft.Dropdown(
         label=t("lbl_target_resolution"),
         value=initial_preset,
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),

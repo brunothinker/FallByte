@@ -10,7 +10,7 @@ from ui.controllers.image_conversion_controller import (
     ConversionOptions,
 )
 from ui.i18n import t
-from ui.theme import get_color
+from ui.theme import FORM_INNER_WIDTH, get_color
 from ui.utils.conversion_utils import (
     SUPPORTED_CONVERSION_FORMATS,
     get_color_options,
@@ -44,7 +44,7 @@ def create_conversion_page(
     dd_format = ft.Dropdown(
         label=t("lbl_target_format"),
         value=initial_fmt,
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),
@@ -62,7 +62,7 @@ def create_conversion_page(
     dd_color = ft.Dropdown(
         label=t("lbl_transparency_color"),
         value=initial_color,
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),

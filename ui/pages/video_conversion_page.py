@@ -11,7 +11,7 @@ from ui.controllers.video_conversion_controller import (
     VideoConversionOptions,
 )
 from ui.i18n import t
-from ui.theme import get_color
+from ui.theme import FORM_INNER_WIDTH, get_color
 from ui.utils.format_utils import video_input_formats
 
 ROUTE_KEY = "video_conversion"
@@ -34,7 +34,7 @@ def create_video_conversion_page(
     dd_format = ft.Dropdown(
         label=t("lbl_target_format"),
         value=initial_fmt,
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),

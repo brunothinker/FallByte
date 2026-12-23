@@ -10,7 +10,7 @@ from ui.controllers.audio_extraction_controller import (
     AudioExtractionOptions,
 )
 from ui.i18n import t
-from ui.theme import get_color
+from ui.theme import FORM_INNER_WIDTH, get_color
 from ui.utils.format_utils import audio_output_formats, video_input_formats
 
 ROUTE_KEY = "audio_extraction"
@@ -41,7 +41,7 @@ def create_audio_extraction_page(
     dd_format = ft.Dropdown(
         label=t("lbl_target_format"),
         value=initial_fmt,
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),
@@ -59,7 +59,7 @@ def create_audio_extraction_page(
     dd_track = ft.Dropdown(
         label=t("lbl_audio_track"),
         value=None,
-        width=385,
+        width=FORM_INNER_WIDTH,
         visible=False,
         filled=True,
         bgcolor=get_color("card_bg"),

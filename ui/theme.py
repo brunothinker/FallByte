@@ -116,6 +116,7 @@ CURRENT_THEME_KEY: str = "blue_dark"
 
 # Standard layout dimensional constants across form pages
 FORM_WIDTH = 550
+FORM_INNER_WIDTH = 500  # FORM_WIDTH - 2 * 25px card padding
 BUTTON_HEIGHT = 45
 
 # Font stack shared by the Flet theme

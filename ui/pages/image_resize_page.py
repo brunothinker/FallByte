@@ -10,7 +10,7 @@ from ui.controllers.image_resize_controller import (
     ResizeOptions,
 )
 from ui.i18n import t
-from ui.theme import get_color
+from ui.theme import FORM_INNER_WIDTH, get_color
 from ui.utils.format_utils import image_input_formats
 
 ROUTE_KEY = "image_resize"
@@ -45,7 +45,7 @@ def create_image_resize_page(
     dd_mode = ft.Dropdown(
         label=t("lbl_resize_mode"),
         value=initial_mode,
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),
@@ -70,7 +70,7 @@ def create_image_resize_page(
     txt_max_width = ft.TextField(
         label=t("lbl_max_width"),
         value=str(raw_w) if raw_w is not None else "1920",
-        width=185,
+        width=242,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),
@@ -85,7 +85,7 @@ def create_image_resize_page(
     txt_max_height = ft.TextField(
         label=t("lbl_max_height"),
         value=str(raw_h) if raw_h is not None else "1080",
-        width=185,
+        width=242,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),
@@ -106,7 +106,7 @@ def create_image_resize_page(
     txt_percentage = ft.TextField(
         label=t("lbl_scale_percentage"),
         value=str(raw_pct) if raw_pct is not None else "50",
-        width=385,
+        width=FORM_INNER_WIDTH,
         filled=True,
         bgcolor=get_color("card_bg"),
         fill_color=get_color("card_bg"),
