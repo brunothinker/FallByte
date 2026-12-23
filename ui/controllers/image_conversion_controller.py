@@ -19,6 +19,8 @@ class ConversionOptions:
 
     target_format: str
     color_key: str = "color_white"
+    light_compression: bool = False
+    strip_metadata: bool = False
 
 
 class ConversionController(BaseController):
@@ -50,6 +52,8 @@ class ConversionController(BaseController):
             output_path=output_path,
             target_format=params.target_format.lower(),
             transparency_replacement_color=resolve_color_key_to_hex(params.color_key),
+            light_compression=params.light_compression,
+            strip_metadata=params.strip_metadata,
         )
 
     def run_batch_engine(
@@ -64,6 +68,8 @@ class ConversionController(BaseController):
             output_dir=output_dir,
             target_format=params.target_format.lower(),
             transparency_replacement_color=resolve_color_key_to_hex(params.color_key),
+            light_compression=params.light_compression,
+            strip_metadata=params.strip_metadata,
             progress_callback=progress_callback,
             cancel_event=self.cancel_event,
         )

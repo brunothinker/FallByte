@@ -149,6 +149,10 @@ strings:
   image_hub_card_compression_desc: "품질을 조절하여 파일 크기를 줄입니다."
   lbl_strip_metadata: "메타데이터 제거"
   tooltip_strip_metadata: "압축하는 동안 EXIF, GPS 및 색상 프로필을 제거합니다."
+
+  lbl_image_light_compression: "가벼운 압축"
+  tooltip_image_light_compression: "눈에 띄는 화질 저하 없이 고품질 프리셋으로 파일 크기를 줄입니다."
+
   # --- Image: Resize ---
   image_hub_card_resize_title: "이미지 크기 조정"
   image_hub_card_resize_desc: "가로세로 비율을 유지하며 지정 크기 또는 백분율로 이미지를 조정합니다."

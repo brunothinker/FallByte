@@ -38,6 +38,8 @@ def create_image_resize_page(
         initial_mode = "dimension"
 
     is_dimension_initial = initial_mode == "dimension"
+    initial_light = bool(saved_opts.get("light_compression", False))
+    initial_strip = bool(saved_opts.get("strip_metadata", False))
 
     dd_mode = ft.Dropdown(
         label=t("lbl_resize_mode"),
@@ -117,6 +119,50 @@ def create_image_resize_page(
         visible=not is_dimension_initial,
     )
 
+    chk_light_compression = ft.Checkbox(
+        label=t("lbl_image_light_compression"),
+        value=initial_light,
+        active_color=get_color("primary"),
+        check_color="#FFFFFF",
+    )
+    chk_light_compression_block = ft.Column(
+        tight=True,
+        controls=[
+            chk_light_compression,
+            ft.Container(
+                content=ft.Text(
+                    t("tooltip_image_light_compression"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+            ),
+        ],
+        spacing=0,
+    )
+
+    chk_strip_metadata = ft.Checkbox(
+        label=t("lbl_strip_metadata"),
+        value=initial_strip,
+        active_color=get_color("primary"),
+        check_color="#FFFFFF",
+    )
+    chk_strip_metadata_block = ft.Column(
+        tight=True,
+        controls=[
+            chk_strip_metadata,
+            ft.Container(
+                content=ft.Text(
+                    t("tooltip_strip_metadata"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+            ),
+        ],
+        spacing=0,
+    )
+
     def on_mode_change(_: Any) -> None:
         is_dimension = (dd_mode.value or "dimension") == "dimension"
         dimension_row.visible = is_dimension
@@ -133,12 +179,16 @@ def create_image_resize_page(
                 max_width=_parse_positive_int(txt_max_width.value),
                 max_height=_parse_positive_int(txt_max_height.value),
                 percentage=None,
+                light_compression=bool(chk_light_compression.value),
+                strip_metadata=bool(chk_strip_metadata.value),
             )
         return ResizeOptions(
             mode=mode,
             max_width=None,
             max_height=None,
             percentage=_parse_positive_int(txt_percentage.value),
+            light_compression=bool(chk_light_compression.value),
+            strip_metadata=bool(chk_strip_metadata.value),
         )
 
     return build_tool_page(
@@ -147,7 +197,13 @@ def create_image_resize_page(
         title_key="image_hub_card_resize_title",
         formats=image_input_formats(),
         notice_key="msg_supported_formats_notice_resize",
-        extra_controls=[dd_mode, dimension_row, txt_percentage],
+        extra_controls=[
+            dd_mode,
+            dimension_row,
+            txt_percentage,
+            chk_light_compression_block,
+            chk_strip_metadata_block,
+        ],
         get_params=collect_options,
         selected_paths=selected_paths,
         route_key=ROUTE_KEY,
@@ -156,5 +212,7 @@ def create_image_resize_page(
             "max_width": txt_max_width.value or "",
             "max_height": txt_max_height.value or "",
             "percentage": txt_percentage.value or "",
+            "light_compression": bool(chk_light_compression.value),
+            "strip_metadata": bool(chk_strip_metadata.value),
         },
     )

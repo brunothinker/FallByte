@@ -149,6 +149,10 @@ strings:
   image_hub_card_compression_desc: "Уменьшайте размер файлов, настраивая качество."
   lbl_strip_metadata: "Удалить метаданные"
   tooltip_strip_metadata: "Удаляет EXIF, GPS и цветовые профили при сжатии."
+
+  lbl_image_light_compression: "Лёгкое сжатие"
+  tooltip_image_light_compression: "Применяет лёгкое сжатие высокого качества для уменьшения размера без заметной потери."
+
   # --- Image: Resize ---
   image_hub_card_resize_title: "Изменить размер изображения"
   image_hub_card_resize_desc: "Меняйте размер изображений по габаритам или проценту с сохранением пропорций."

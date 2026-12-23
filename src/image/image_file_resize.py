@@ -13,6 +13,7 @@ from src.image.utils.image_limits import (
     configure_image_pixel_limits,
     log_decompression_bomb_error,
 )
+from src.image.utils.image_metadata_utils import clear_metadata_keep_transparency
 from src.utils.file_result import FileResult
 
 # Register HEIC/HEIF opener at startup for Pillow integration
@@ -24,6 +25,7 @@ configure_image_pixel_limits()
 logger = logging.getLogger(__name__)
 
 UNRESIZABLE_FORMATS = UNWRITABLE_IMAGE_FORMATS
+LIGHT_COMPRESSION_QUALITY = 85
 
 
 def compute_target_dimensions(
@@ -34,23 +36,7 @@ def compute_target_dimensions(
     max_height: int | None = None,
     percentage: int | None = None,
 ) -> tuple[int, int]:
-    """Computes target (width, height) preserving aspect ratio without upscaling.
-
-    Args:
-        width (int): Source image width in pixels.
-        height (int): Source image height in pixels.
-        mode (str): Resizing mode ('dimension' or 'percentage').
-        max_width (int | None, optional): Maximum target width in pixels.
-        max_height (int | None, optional): Maximum target height in pixels.
-        percentage (int | None, optional): Scale percentage (1-100).
-
-    Returns:
-        tuple[int, int]: Computed (target_width, target_height) with minimum 1x1 px,
-            never exceeding source dimensions.
-
-    Raises:
-        ValueError: If mode or target dimensions/percentage are invalid.
-    """
+    """Computes target (width, height) preserving aspect ratio without upscaling."""
     if width <= 0 or height <= 0:
         raise ValueError(f"Invalid source image dimensions: {width}x{height}")
 
@@ -106,28 +92,16 @@ def file_resizer(
     max_width: int | None = 1920,
     max_height: int | None = 1080,
     percentage: int | None = 50,
+    light_compression: bool = False,
+    strip_metadata: bool = False,
 ) -> FileResult:
     """Resizes a single image file while preserving aspect ratio and original format.
 
     Applies EXIF orientation before computing target dimensions, never upscales
     images smaller than the target, uses `Image.Resampling.LANCZOS`, preserves
-    ICC color profiles and EXIF metadata where supported, and writes output
-    atomically via temporary file + `os.replace`.
-
-    Args:
-        input_path (Path): Path to the source image file.
-        output_path (Path): Destination path where the resized image will be saved.
-        mode (str, optional): Resizing strategy ('dimension' or 'percentage').
-            Defaults to 'dimension'.
-        max_width (int | None, optional): Maximum target width in pixels for 'dimension' mode.
-            Defaults to 1920.
-        max_height (int | None, optional): Maximum target height in pixels for 'dimension' mode.
-            Defaults to 1080.
-        percentage (int | None, optional): Target scale percentage for 'percentage' mode.
-            Defaults to 50.
-
-    Returns:
-        FileResult: Outcome of the resize operation.
+    ICC color profiles and EXIF metadata unless `strip_metadata=True`, optionally
+    applies light compression, and writes output atomically via temporary file
+    + `os.replace`.
     """
     tmp_path: Path | None = None
     try:
@@ -157,7 +131,7 @@ def file_resizer(
             fmt = normalize_image_format(img.format, input_path)
             save_fmt = "PNG" if fmt in UNRESIZABLE_FORMATS else fmt
             n_frames = getattr(img, "n_frames", 1)
-            icc = img.info.get("icc_profile")
+            icc = None if strip_metadata else img.info.get("icc_profile")
             save_kwargs: dict[str, Any] = {}
 
             multi = n_frames > 1 and save_fmt in ("GIF", "WEBP", "TIFF")
@@ -180,6 +154,9 @@ def file_resizer(
                     save_kwargs["loop"] = img.info.get("loop", 0)
                 if save_fmt == "WEBP":
                     resized_frames = [f.convert("RGBA") for f in resized_frames]
+                if strip_metadata:
+                    for f in resized_frames:
+                        clear_metadata_keep_transparency(f)
                 final_img = resized_frames[0]
                 save_kwargs["save_all"] = True
                 save_kwargs["append_images"] = resized_frames[1:]
@@ -195,20 +172,34 @@ def file_resizer(
                 )
                 final_img = _resize_frame(transposed, target_size)
 
-            exif = final_img.info.get("exif")
+            exif = None if strip_metadata else final_img.info.get("exif")
+            if strip_metadata:
+                clear_metadata_keep_transparency(final_img)
 
             if save_fmt == "JPEG":
                 if final_img.mode not in ("L", "RGB"):
                     final_img = final_img.convert("RGB")
-                save_kwargs.update(quality=92, optimize=True)
+                if light_compression:
+                    save_kwargs.update(
+                        quality=LIGHT_COMPRESSION_QUALITY,
+                        optimize=True,
+                        progressive=True,
+                    )
+                else:
+                    save_kwargs.update(quality=92, optimize=True)
                 if exif:
                     save_kwargs["exif"] = exif
             elif save_fmt == "WEBP":
-                save_kwargs["quality"] = 90
+                save_kwargs["quality"] = (
+                    LIGHT_COMPRESSION_QUALITY if light_compression else 90
+                )
                 if exif:
                     save_kwargs["exif"] = exif
             elif save_fmt == "PNG":
-                save_kwargs["optimize"] = True
+                if light_compression:
+                    save_kwargs.update(optimize=True, compress_level=9)
+                else:
+                    save_kwargs["optimize"] = True
             elif save_fmt == "TIFF":
                 save_kwargs["compression"] = "tiff_deflate"
             elif save_fmt == "ICO":
@@ -226,7 +217,8 @@ def file_resizer(
         os.replace(tmp_path, output_path)
 
         logger.info(
-            f"Successfully resized '{input_path.name}' to {target_size[0]}x{target_size[1]}."
+            f"Successfully resized '{input_path.name}' to {target_size[0]}x{target_size[1]} "
+            f"[LightCompression: {light_compression} | StripMetadata: {strip_metadata}]."
         )
         return FileResult.processed()
 

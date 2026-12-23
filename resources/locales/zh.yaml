@@ -149,6 +149,10 @@ strings:
   image_hub_card_compression_desc: "通过调整质量来减小文件体积。"
   lbl_strip_metadata: "移除元数据"
   tooltip_strip_metadata: "压缩时移除 EXIF、GPS 和色彩配置文件。"
+
+  lbl_image_light_compression: "轻度压缩"
+  tooltip_image_light_compression: "使用高质量预设进行轻度压缩，在几乎无感损失下减小文件体积。"
+
   # --- Image: Resize ---
   image_hub_card_resize_title: "调整图像尺寸"
   image_hub_card_resize_desc: "按目标宽高或百分比调整图像尺寸并保持宽高比。"

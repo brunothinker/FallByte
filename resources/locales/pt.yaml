@@ -149,6 +149,10 @@ strings:
   image_hub_card_compression_desc: "Reduza o tamanho dos arquivos ajustando a qualidade."
   lbl_strip_metadata: "Remover metadados"
   tooltip_strip_metadata: "Remove EXIF, GPS e perfis de cor durante a compressão."
+
+  lbl_image_light_compression: "Compressão leve"
+  tooltip_image_light_compression: "Aplica compressão leve de alta qualidade para reduzir o tamanho sem perda perceptível."
+
   # --- Image: Resize ---
   image_hub_card_resize_title: "Redimensionar Imagem"
   image_hub_card_resize_desc: "Redimensione imagens por dimensões ou porcentagem mantendo a proporção."

@@ -149,6 +149,10 @@ strings:
   image_hub_card_compression_desc: "品質を調整してファイルサイズを削減します。"
   lbl_strip_metadata: "メタデータを削除"
   tooltip_strip_metadata: "圧縮中にEXIF、GPS、カラープロファイルを削除します。"
+
+  lbl_image_light_compression: "軽量圧縮"
+  tooltip_image_light_compression: "画質の劣化を感じさせない高品質プリセットでファイルサイズを削減します。"
+
   # --- Image: Resize ---
   image_hub_card_resize_title: "画像リサイズ"
   image_hub_card_resize_desc: "縦横比を維持したまま指定サイズまたは倍率で画像をリサイズします。"

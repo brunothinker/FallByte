@@ -185,7 +185,12 @@ def test_image_compression_page_renders_strip_metadata_checkbox(mock_page):
     assert len(mock_page.overlay) == 0
 
     controls = comp_view.content.content.controls  # type: ignore[union-attr]
-    chk_strip = next(c for c in controls if isinstance(c, ft.Checkbox))
+    chk_strip = next(
+        sub
+        for c in controls
+        for sub in (c.controls if isinstance(c, ft.Column) else [c])
+        if isinstance(sub, ft.Checkbox)
+    )
     assert chk_strip.value is False, (
         "[ui] Image compression strip_metadata checkbox must default to False."
     )

@@ -21,35 +21,12 @@ def directory_resizer(
     max_width: int | None = 1920,
     max_height: int | None = 1080,
     percentage: int | None = 50,
+    light_compression: bool = False,
+    strip_metadata: bool = False,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> dict[str, Any]:
-    """Scans an input directory for image files and resizes each file to output_dir.
-
-    Preserves directory tree hierarchy relative to input_dir, dispatches real-time
-    progress updates to caller callbacks, handles cancellation signals, and performs
-    cleanup of generated session files. A failure on one file never aborts the batch.
-
-    Args:
-        input_dir (Path): Path to the source directory containing images.
-        output_dir (Path): Path to the destination directory where resized
-            images will be saved.
-        mode (str, optional): Resizing mode ('dimension' or 'percentage').
-            Defaults to 'dimension'.
-        max_width (int | None, optional): Maximum target width in pixels.
-            Defaults to 1920.
-        max_height (int | None, optional): Maximum target height in pixels.
-            Defaults to 1080.
-        percentage (int | None, optional): Scale percentage for 'percentage' mode.
-            Defaults to 50.
-        progress_callback (Callable[[ProgressInfo], None] | None, optional): Callback
-            function invoked after processing each file. Defaults to None.
-        cancel_event (threading.Event | None, optional): Event triggering batch
-            cancellation. Defaults to None.
-
-    Returns:
-        dict[str, Any]: Summary dictionary containing resize execution metrics.
-    """
+    """Scans an input directory for image files and resizes each file to output_dir."""
 
     def process_file(src: Path, dst: Path) -> FileResult:
         return file_resizer(
@@ -59,6 +36,8 @@ def directory_resizer(
             max_width=max_width,
             max_height=max_height,
             percentage=percentage,
+            light_compression=light_compression,
+            strip_metadata=strip_metadata,
         )
 
     reserved_paths: set[str] = set()

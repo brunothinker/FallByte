@@ -37,6 +37,9 @@ def create_conversion_page(
     if initial_color not in valid_color_keys:
         initial_color = color_options[0][0]
 
+    initial_light = bool(saved_opts.get("light_compression", False))
+    initial_strip = bool(saved_opts.get("strip_metadata", False))
+
     dd_format = ft.Dropdown(
         label=t("lbl_target_format"),
         value=initial_fmt,
@@ -73,21 +76,69 @@ def create_conversion_page(
         options=[ft.dropdown.Option(key, text=label) for key, label in color_options],
     )
 
+    chk_light_compression = ft.Checkbox(
+        label=t("lbl_image_light_compression"),
+        value=initial_light,
+        active_color=get_color("primary"),
+        check_color="#FFFFFF",
+    )
+    chk_light_compression_block = ft.Column(
+        tight=True,
+        controls=[
+            chk_light_compression,
+            ft.Container(
+                content=ft.Text(
+                    t("tooltip_image_light_compression"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+            ),
+        ],
+        spacing=0,
+    )
+
+    chk_strip_metadata = ft.Checkbox(
+        label=t("lbl_strip_metadata"),
+        value=initial_strip,
+        active_color=get_color("primary"),
+        check_color="#FFFFFF",
+    )
+    chk_strip_metadata_block = ft.Column(
+        tight=True,
+        controls=[
+            chk_strip_metadata,
+            ft.Container(
+                content=ft.Text(
+                    t("tooltip_strip_metadata"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+            ),
+        ],
+        spacing=0,
+    )
+
     return build_tool_page(
         page=page,
         controller=ConversionController(),
         title_key="image_hub_card_conversion_title",
         formats=image_input_formats(),
         notice_key="msg_supported_formats_notice_conversion",
-        extra_controls=[dd_format, dd_color],
+        extra_controls=[dd_format, dd_color, chk_light_compression_block, chk_strip_metadata_block],
         get_params=lambda: ConversionOptions(
             target_format=dd_format.value or SUPPORTED_CONVERSION_FORMATS[0],
             color_key=dd_color.value or color_options[0][0],
+            light_compression=bool(chk_light_compression.value),
+            strip_metadata=bool(chk_strip_metadata.value),
         ),
         selected_paths=selected_paths,
         route_key=ROUTE_KEY,
         get_state=lambda: {
             "target_format": dd_format.value or SUPPORTED_CONVERSION_FORMATS[0],
             "color_key": dd_color.value or color_options[0][0],
+            "light_compression": bool(chk_light_compression.value),
+            "strip_metadata": bool(chk_strip_metadata.value),
         },
     )

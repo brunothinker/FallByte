@@ -149,6 +149,10 @@ strings:
   image_hub_card_compression_desc: ""
   lbl_strip_metadata: ""
   tooltip_strip_metadata: ""
+
+  lbl_image_light_compression: ""
+  tooltip_image_light_compression: ""
+
   # --- Image: Resize ---
   image_hub_card_resize_title: ""
   image_hub_card_resize_desc: ""

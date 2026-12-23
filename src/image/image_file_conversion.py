@@ -12,6 +12,7 @@ from src.image.utils.image_limits import (
     configure_image_pixel_limits,
     log_decompression_bomb_error,
 )
+from src.image.utils.image_metadata_utils import clear_metadata_keep_transparency
 from src.image.utils.image_remove_transparency import (
     ALPHA_SUPPORTED_FORMATS,
     NON_ALPHA_FORMATS,
@@ -52,6 +53,7 @@ ANIMATION_TARGETS = {"GIF", "WEBP"}
 PAGE_TARGETS = {"TIFF", "PDF"}
 
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
+LIGHT_COMPRESSION_QUALITY = 85
 
 
 def _to_8bit(frame: Image.Image) -> Image.Image:
@@ -128,13 +130,15 @@ def file_converter(
     output_path: Path,
     target_format: str,
     transparency_replacement_color: str = "#FFFFFF",
+    light_compression: bool = False,
+    strip_metadata: bool = False,
 ) -> FileResult:
     """Converts any supported image file to the specified target format.
 
     Handles EXIF auto-rotation, transparency flattening for formats without
     alpha, CMYK / 16-bit / palette pixel modes, animated GIF/WEBP/PNG sources,
-    multi-page TIFF, square padding and size limits for ICO, and keeps the
-    ICC color profile when possible.
+    multi-page TIFF, square padding and size limits for ICO, optional light
+    compression, and optional metadata stripping.
 
     Writes output atomically to a temporary file before moving it into place via
     os.replace to ensure pre-existing files are never corrupted upon failure.
@@ -145,6 +149,10 @@ def file_converter(
         target_format (str): Desired output format (e.g., 'JPEG', 'PNG', 'WEBP').
         transparency_replacement_color (str, optional): Hex color code used to replace
             the Alpha channel if target format lacks alpha support. Defaults to "#FFFFFF".
+        light_compression (bool, optional): If True, applies a high-quality compression
+            preset (e.g. quality=85, optimize=True). Defaults to False.
+        strip_metadata (bool, optional): If True, strips EXIF, GPS, XMP, ICC, and
+            embedded metadata chunks during conversion. Defaults to False.
 
     Returns:
         FileResult: Outcome of the conversion operation.
@@ -172,24 +180,42 @@ def file_converter(
             src_fmt = (img.format or "").upper()
             loop = img.info.get("loop", 0)
             icc = (
-                img.info.get("icc_profile")
-                if img.mode in ("RGB", "RGBA", "P")
-                else None
+                None
+                if strip_metadata
+                else (
+                    img.info.get("icc_profile")
+                    if img.mode in ("RGB", "RGBA", "P")
+                    else None
+                )
             )
 
             frames, durations = _load_frames(img, src_fmt, fmt)
             prepared = [
                 _prepare_frame(f, fmt, transparency_replacement_color) for f in frames
             ]
+            if strip_metadata:
+                for f in prepared:
+                    clear_metadata_keep_transparency(f)
             multi = len(prepared) > 1
             if multi and fmt == "WEBP":
                 prepared = [f.convert("RGBA") for f in prepared]
 
             save_kwargs: dict[str, Any] = {}
             if fmt == "JPEG":
-                save_kwargs["quality"] = 95
+                if light_compression:
+                    save_kwargs.update(
+                        quality=LIGHT_COMPRESSION_QUALITY,
+                        optimize=True,
+                        progressive=True,
+                    )
+                else:
+                    save_kwargs["quality"] = 95
             elif fmt == "WEBP":
-                save_kwargs["quality"] = 90
+                save_kwargs["quality"] = (
+                    LIGHT_COMPRESSION_QUALITY if light_compression else 90
+                )
+            elif fmt == "PNG" and light_compression:
+                save_kwargs.update(optimize=True, compress_level=9)
             elif fmt == "ICO":
                 side = prepared[0].width
                 save_kwargs["sizes"] = [
@@ -210,7 +236,10 @@ def file_converter(
 
         os.replace(tmp_path, output_path)
 
-        logger.info(f"Successfully converted '{input_path.name}' to '{fmt}'.")
+        logger.info(
+            f"Successfully converted '{input_path.name}' to '{fmt}' "
+            f"[LightCompression: {light_compression} | StripMetadata: {strip_metadata}]."
+        )
         return FileResult.processed()
 
     except Image.DecompressionBombError as bomb_err:

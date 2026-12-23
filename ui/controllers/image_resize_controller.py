@@ -20,6 +20,8 @@ class ResizeOptions:
     max_width: int | None
     max_height: int | None
     percentage: int | None
+    light_compression: bool = False
+    strip_metadata: bool = False
 
 
 class ImageResizeController(BaseController):
@@ -68,6 +70,8 @@ class ImageResizeController(BaseController):
             max_width=params.max_width,
             max_height=params.max_height,
             percentage=params.percentage,
+            light_compression=params.light_compression,
+            strip_metadata=params.strip_metadata,
         )
 
     def run_batch_engine(
@@ -84,6 +88,8 @@ class ImageResizeController(BaseController):
             max_width=params.max_width,
             max_height=params.max_height,
             percentage=params.percentage,
+            light_compression=params.light_compression,
+            strip_metadata=params.strip_metadata,
             progress_callback=progress_callback,
             cancel_event=self.cancel_event,
         )

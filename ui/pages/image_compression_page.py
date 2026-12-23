@@ -36,7 +36,21 @@ def create_compression_page(
         value=initial_strip,
         active_color=get_color("primary"),
         check_color="#FFFFFF",
-        tooltip=t("tooltip_strip_metadata"),
+    )
+    chk_strip_metadata_block = ft.Column(
+        spacing=0,
+        tight=True,
+        controls=[
+            chk_strip_metadata,
+            ft.Container(
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+                content=ft.Text(
+                    t("tooltip_strip_metadata"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+            ),
+        ],
     )
 
     return build_tool_page(
@@ -44,7 +58,7 @@ def create_compression_page(
         controller=CompressionController(),
         title_key="image_hub_card_compression_title",
         formats=image_compression_formats(),
-        extra_controls=[quality_selector, chk_strip_metadata],
+        extra_controls=[quality_selector, chk_strip_metadata_block],
         get_params=lambda: CompressionOptions(
             quality=quality_selector.get_value(),
             strip_metadata=bool(chk_strip_metadata.value),

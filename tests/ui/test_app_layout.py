@@ -242,7 +242,12 @@ def test_state_persists_across_theme_and_language_rebuild(tmp_workspace, mock_pa
         (
             "image_conversion",
             {"target_format": "WEBP", "color_key": "color_black"},
-            {"target_format": "WEBP", "color_key": "color_black"},
+            {
+                "target_format": "WEBP",
+                "color_key": "color_black",
+                "light_compression": False,
+                "strip_metadata": False,
+            },
         ),
         (
             "image_resize",
@@ -257,6 +262,8 @@ def test_state_persists_across_theme_and_language_rebuild(tmp_workspace, mock_pa
                 "max_width": "800",
                 "max_height": "600",
                 "percentage": "35",
+                "light_compression": False,
+                "strip_metadata": False,
             },
         ),
         (

@@ -20,6 +20,8 @@ def directory_converter(
     output_dir: Path,
     target_format: str,
     transparency_replacement_color: str = "#FFFFFF",
+    light_compression: bool = False,
+    strip_metadata: bool = False,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> dict[str, Any]:
@@ -36,6 +38,10 @@ def directory_converter(
         target_format (str): Desired output format (e.g., 'jpeg', 'png', 'webp').
         transparency_replacement_color (str, optional): Hex color used to replace
             transparency if target format lacks alpha support. Defaults to "#FFFFFF".
+        light_compression (bool, optional): If True, applies a high-quality compression
+            preset during conversion. Defaults to False.
+        strip_metadata (bool, optional): If True, strips EXIF, GPS, XMP, ICC, and
+            embedded metadata chunks during conversion. Defaults to False.
         progress_callback (Callable[[ProgressInfo], None] | None, optional): Callback
             function invoked after processing each file. Defaults to None.
         cancel_event (threading.Event | None, optional): Event triggering batch
@@ -53,6 +59,8 @@ def directory_converter(
             output_path=dst,
             target_format=target_fmt,
             transparency_replacement_color=transparency_replacement_color,
+            light_compression=light_compression,
+            strip_metadata=strip_metadata,
         )
 
     def build_destination(src_file: Path, session_out_dir: Path) -> Path:
