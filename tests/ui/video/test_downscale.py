@@ -28,6 +28,8 @@ def test_video_downscale_single_file_skipped_no_upscale(
         input_path,
         output_path,
         resolution,
+        light_compression=False,
+        remove_metadata=False,
         cancel_event=None,
         file_progress_callback=None,
     ):

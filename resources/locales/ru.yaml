@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: "Ремукс дорожек: {filename}"
   msg_supported_formats_notice_tracks: "Поддерживаемые форматы видео: {formats}"
 
+
+  lbl_video_light_compression: "Лёгкое сжатие"
+  tooltip_video_light_compression: "Применяет лёгкое сжатие высокого качества во время обработки."
+  lbl_video_remove_metadata: "Удалить метаданные"
+  tooltip_video_remove_metadata: "Удаляет теги GPS, камеры, даты и ПО во время обработки."
+  lbl_video_remove_subtitles: "Удалить субтитры"
+  tooltip_video_remove_subtitles: "Удаляет встроенные дорожки субтитров во время сжатия."
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

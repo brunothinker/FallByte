@@ -10,6 +10,7 @@ from src.utils.cleanup import copy_original_file_atomically
 from src.utils.file_result import FileResult
 from src.video.utils.video_ffmpeg_utils import (
     HEVC_COMPRESSION_CONTAINERS,
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     RESCUE_STREAM_MAP,
     SAFE_STREAM_MAP,
@@ -37,6 +38,8 @@ def _build_strategies(
     video_codec: str | None = None,
     hevc_available: bool = False,
     is_10bit: bool = False,
+    remove_metadata: bool = False,
+    remove_subtitles: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds the ordered (label, command) strategies for a compression targeting a temporary file.
 
@@ -53,13 +56,14 @@ def _build_strategies(
     )
     codec_args = get_codec_args(target_ext, quality, "hevc" if keep_hevc else None)
     hevc_tag = ["-tag:v", "hvc1"] if keep_hevc and target_ext in ("mp4", "mov") else []
-    flags = container_flags(target_ext) + hevc_tag
+    meta_args = list(METADATA_STRIP_ARGS) if remove_metadata else []
+    flags = container_flags(target_ext) + hevc_tag + meta_args
     video_filter = get_video_filter(is_10bit=is_10bit, keep_hevc=keep_hevc)
 
     strategies: list[tuple[str, list[str]]] = []
 
     # Matroska can carry any subtitle format, so keep them on the first try.
-    if target_ext == "mkv":
+    if target_ext == "mkv" and not remove_subtitles:
         strategies.append(
             (
                 "re-encode keeping subtitles",
@@ -127,6 +131,8 @@ def file_compressor(
     input_path: Path,
     output_path: Path,
     quality: int = 80,
+    remove_metadata: bool = False,
+    remove_subtitles: bool = False,
     cancel_event: threading.Event | None = None,
     file_progress_callback: Callable[[float, float, float, float], None] | None = None,
 ) -> FileResult:
@@ -195,6 +201,8 @@ def file_compressor(
             info.video_codec,
             hevc_available,
             info.is_10bit,
+            remove_metadata=remove_metadata,
+            remove_subtitles=remove_subtitles,
         )
 
         def _inner_progress(out_time: float, fps: float, speed: float) -> None:
@@ -215,7 +223,7 @@ def file_compressor(
 
         original_size = input_path.stat().st_size
         output_size = tmp_path.stat().st_size
-        if output_size >= original_size:
+        if output_size >= original_size and not remove_metadata and not remove_subtitles:
             tmp_path.unlink(missing_ok=True)
             return copy_original_file_atomically(
                 input_path,

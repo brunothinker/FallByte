@@ -228,6 +228,8 @@ def test_directory_downscaler_processes_batch_successfully(tmp_path, monkeypatch
         input_path: Path,
         output_path: Path,
         resolution: str | int = "1080p",
+        light_compression: bool = False,
+        remove_metadata: bool = False,
         cancel_event=None,
         file_progress_callback=None,
     ) -> FileResult:

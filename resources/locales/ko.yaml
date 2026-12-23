@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: "트랙 리먹스 중: {filename}"
   msg_supported_formats_notice_tracks: "지원되는 비디오 형식: {formats}"
 
+
+  lbl_video_light_compression: "가벼운 압축"
+  tooltip_video_light_compression: "처리 중 고품질 프리셋으로 가벼운 압축을 적용합니다."
+  lbl_video_remove_metadata: "메타데이터 제거"
+  tooltip_video_remove_metadata: "처리 중 GPS, 카메라, 날짜 및 소프트웨어 태그를 제거합니다."
+  lbl_video_remove_subtitles: "자막 트랙 제거"
+  tooltip_video_remove_subtitles: "압축 중 내장된 자막 트랙을 제거합니다."
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

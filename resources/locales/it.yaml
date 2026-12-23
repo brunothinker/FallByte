@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: "Remux tracce: {filename}"
   msg_supported_formats_notice_tracks: "Formati video supportati: {formats}"
 
+
+  lbl_video_light_compression: "Compressione leggera"
+  tooltip_video_light_compression: "Applica una compressione leggera di alta qualità durante l'elaborazione."
+  lbl_video_remove_metadata: "Rimuovi metadati"
+  tooltip_video_remove_metadata: "Rimuove tag GPS, fotocamera, data e software durante l'elaborazione."
+  lbl_video_remove_subtitles: "Rimuovi sottotitoli"
+  tooltip_video_remove_subtitles: "Rimuove le tracce di sottotitoli incorporate durante la compressione."
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

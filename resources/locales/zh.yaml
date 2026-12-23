@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: "正在混流轨道: {filename}"
   msg_supported_formats_notice_tracks: "支持的视频格式: {formats}"
 
+
+  lbl_video_light_compression: "轻度压缩"
+  tooltip_video_light_compression: "处理期间使用高质量预设进行轻度压缩。"
+  lbl_video_remove_metadata: "移除元数据"
+  tooltip_video_remove_metadata: "处理期间移除 GPS、相机、日期和软件标签。"
+  lbl_video_remove_subtitles: "移除字幕轨道"
+  tooltip_video_remove_subtitles: "压缩期间移除内嵌字幕轨道。"
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,15 @@ from ui.i18n import t
 from ui.theme import get_color
 from ui.utils.format_utils import video_input_formats
 
-__all__ = ["VideoTracksController"]
+__all__ = ["VideoTracksController", "VideoTracksOptions"]
+
+
+@dataclass(frozen=True)
+class VideoTracksOptions:
+    """Validated user configuration for a video tracks remux execution."""
+
+    selected_indices: list[int]
+    remove_metadata: bool = False
 
 
 class VideoTracksController(BaseController):
@@ -165,10 +174,17 @@ class VideoTracksController(BaseController):
             # Remuxing has no known duration: the bar stays indeterminate.
             progress_cb(0.0, processed, fps, speed)
 
+        if isinstance(params, VideoTracksOptions):
+            indices = list(params.selected_indices)
+            remove_meta = params.remove_metadata
+        else:
+            indices = list(params or [])
+            remove_meta = False
         return remux_selected_tracks(
             input_path=input_path,
             output_path=output_path,
-            selected_stream_indices=list(params or []),
+            selected_stream_indices=indices,
+            remove_metadata=remove_meta,
             cancel_event=self.cancel_event,
             progress_callback=remux_progress,
         )

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -12,8 +13,23 @@ from ui.controllers.base_controller import BaseController, JobUI, ProgressCallba
 from ui.utils.format_utils import video_input_formats
 
 
+@dataclass(frozen=True)
+class VideoCompressionOptions:
+    """Validated user configuration for a video compression execution."""
+
+    quality: int
+    remove_metadata: bool = False
+    remove_subtitles: bool = False
+
+
+def _unpack(params: Any) -> VideoCompressionOptions:
+    if isinstance(params, VideoCompressionOptions):
+        return params
+    return VideoCompressionOptions(quality=int(params))
+
+
 class VideoCompressionController(BaseController):
-    """Video compression. ``params`` is the quality percentage (int)."""
+    """Video compression. ``params`` is a ``VideoCompressionOptions`` or quality int."""
 
     progress_i18n_key = "msg_compressing_progress"
     show_speed = True
@@ -43,10 +59,13 @@ class VideoCompressionController(BaseController):
         params: Any,
         progress_cb: ProgressCallback,
     ) -> FileResult:
+        opts = _unpack(params)
         return file_compressor(
             input_path=input_path,
             output_path=output_path,
-            quality=int(params),
+            quality=opts.quality,
+            remove_metadata=opts.remove_metadata,
+            remove_subtitles=opts.remove_subtitles,
             cancel_event=self.cancel_event,
             file_progress_callback=progress_cb,
         )
@@ -58,10 +77,13 @@ class VideoCompressionController(BaseController):
         params: Any,
         progress_callback: Callable[[ProgressInfo], None],
     ) -> dict[str, Any]:
+        opts = _unpack(params)
         return directory_compressor(
             input_dir=input_dir,
             output_dir=output_dir,
-            quality=int(params),
+            quality=opts.quality,
+            remove_metadata=opts.remove_metadata,
+            remove_subtitles=opts.remove_subtitles,
             progress_callback=progress_callback,
             cancel_event=self.cancel_event,
         )

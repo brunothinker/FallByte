@@ -4,7 +4,10 @@ from typing import Any
 import flet as ft
 
 from ui.components.tool_page import ToolPageWidgets, build_tool_page
-from ui.controllers.video_tracks_controller import VideoTracksController
+from ui.controllers.video_tracks_controller import (
+    VideoTracksController,
+    VideoTracksOptions,
+)
 from ui.i18n import t
 from ui.theme import get_color
 from ui.utils.format_utils import video_input_formats
@@ -47,6 +50,7 @@ def create_video_tracks_page(
     _on_navigate: Callable[[str], None],
 ) -> ft.Container:
     """Builds the single-file video audio & subtitle track selection page."""
+    saved_opts = (selected_paths.get(ROUTE_KEY) or {}).get("options") or {}
     controller = VideoTracksController()
 
     audio_list_col = ft.Column(spacing=2, scroll=ft.ScrollMode.AUTO, height=78)
@@ -62,6 +66,28 @@ def create_video_tracks_page(
         visible=False,
         spacing=10,
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+    )
+
+    cb_remove_metadata = ft.Checkbox(
+        label=t("lbl_video_remove_metadata"),
+        value=bool(saved_opts.get("remove_metadata", False)),
+        active_color=get_color("primary"),
+        check_color="#FFFFFF",
+    )
+    cb_remove_metadata_hint = ft.Column(
+        spacing=0,
+        tight=True,
+        controls=[
+            cb_remove_metadata,
+            ft.Container(
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+                content=ft.Text(
+                    t("tooltip_video_remove_metadata"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+            ),
+        ],
     )
 
     def on_input_selected(e: ft.FilePickerResultEvent, w: ToolPageWidgets) -> None:
@@ -92,8 +118,11 @@ def create_video_tracks_page(
         notice_key="msg_supported_formats_notice_tracks",
         source_mode="file",
         file_icon=ft.Icons.VIDEO_FILE,
-        extra_controls=[tracks_container],
-        get_params=controller.get_selected_stream_indices,
+        extra_controls=[tracks_container, cb_remove_metadata_hint],
+        get_params=lambda: VideoTracksOptions(
+            selected_indices=controller.get_selected_stream_indices(),
+            remove_metadata=bool(cb_remove_metadata.value),
+        ),
         on_input_selected=on_input_selected,
         trailing_spacer=False,
         control_width=TRACKS_BOX_WIDTH,
@@ -102,7 +131,8 @@ def create_video_tracks_page(
         selected_paths=selected_paths,
         route_key=ROUTE_KEY,
         get_state=lambda: {
-            "selected_indices": controller.get_selected_stream_indices()
+            "selected_indices": controller.get_selected_stream_indices(),
+            "remove_metadata": bool(cb_remove_metadata.value),
         },
         on_restore_state=on_restore_state,
     )

@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: "トラックをリマックス中: {filename}"
   msg_supported_formats_notice_tracks: "対応動画フォーマット: {formats}"
 
+
+  lbl_video_light_compression: "軽量圧縮"
+  tooltip_video_light_compression: "処理中に高品質プリセットで軽量圧縮を適用します。"
+  lbl_video_remove_metadata: "メタデータを削除"
+  tooltip_video_remove_metadata: "処理中にGPS・カメラ・日付・ソフトウェアタグを削除します。"
+  lbl_video_remove_subtitles: "字幕トラックを削除"
+  tooltip_video_remove_subtitles: "圧縮中に埋め込み字幕トラックを削除します。"
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

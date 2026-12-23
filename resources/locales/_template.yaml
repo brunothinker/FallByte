@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: ""
   msg_supported_formats_notice_tracks: ""
 
+
+  lbl_video_light_compression: ""
+  tooltip_video_light_compression: ""
+  lbl_video_remove_metadata: ""
+  tooltip_video_remove_metadata: ""
+  lbl_video_remove_subtitles: ""
+  tooltip_video_remove_subtitles: ""
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

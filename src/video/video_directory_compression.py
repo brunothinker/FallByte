@@ -19,6 +19,8 @@ def directory_compressor(
     input_dir: Path,
     output_dir: Path,
     quality: int = 80,
+    remove_metadata: bool = False,
+    remove_subtitles: bool = False,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> dict[str, Any]:
@@ -49,6 +51,8 @@ def directory_compressor(
             input_path=src,
             output_path=dst,
             quality=quality,
+            remove_metadata=remove_metadata,
+            remove_subtitles=remove_subtitles,
             cancel_event=cancel_event,
             file_progress_callback=bridge.on_file_progress,
         )

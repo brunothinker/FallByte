@@ -7,6 +7,7 @@ from ui.components.tool_page import build_tool_page
 from ui.controllers.video_downscale_controller import (
     SUPPORTED_VIDEO_DOWNSCALE_PRESETS,
     VideoDownscaleController,
+    VideoDownscaleOptions,
 )
 from ui.i18n import t
 from ui.theme import get_color
@@ -54,6 +55,50 @@ def create_video_downscale_page(
         ],
     )
 
+    cb_light_compression = ft.Checkbox(
+        label=t("lbl_video_light_compression"),
+        value=bool(saved_opts.get("light_compression", False)),
+        active_color=get_color("primary"),
+        check_color="#FFFFFF",
+    )
+    cb_light_compression_hint = ft.Column(
+        spacing=0,
+        tight=True,
+        controls=[
+            cb_light_compression,
+            ft.Container(
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+                content=ft.Text(
+                    t("tooltip_video_light_compression"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+            ),
+        ],
+    )
+
+    cb_remove_metadata = ft.Checkbox(
+        label=t("lbl_video_remove_metadata"),
+        value=bool(saved_opts.get("remove_metadata", False)),
+        active_color=get_color("primary"),
+        check_color="#FFFFFF",
+    )
+    cb_remove_metadata_hint = ft.Column(
+        spacing=0,
+        tight=True,
+        controls=[
+            cb_remove_metadata,
+            ft.Container(
+                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
+                content=ft.Text(
+                    t("tooltip_video_remove_metadata"),
+                    size=11,
+                    color=get_color("subtext"),
+                ),
+            ),
+        ],
+    )
+
     return build_tool_page(
         page=page,
         controller=VideoDownscaleController(),
@@ -61,9 +106,21 @@ def create_video_downscale_page(
         formats=video_input_formats(),
         notice_key="msg_supported_formats_notice_downscale",
         file_icon=ft.Icons.VIDEO_FILE,
-        extra_controls=[dd_resolution],
-        get_params=lambda: dd_resolution.value or default_preset,
+        extra_controls=[
+            dd_resolution,
+            cb_light_compression_hint,
+            cb_remove_metadata_hint,
+        ],
+        get_params=lambda: VideoDownscaleOptions(
+            resolution=dd_resolution.value or default_preset,
+            light_compression=bool(cb_light_compression.value),
+            remove_metadata=bool(cb_remove_metadata.value),
+        ),
         selected_paths=selected_paths,
         route_key=ROUTE_KEY,
-        get_state=lambda: {"resolution": dd_resolution.value or default_preset},
+        get_state=lambda: {
+            "resolution": dd_resolution.value or default_preset,
+            "light_compression": bool(cb_light_compression.value),
+            "remove_metadata": bool(cb_remove_metadata.value),
+        },
     )

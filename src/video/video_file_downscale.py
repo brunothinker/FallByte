@@ -11,6 +11,7 @@ from src.utils.cleanup import copy_original_file_atomically
 from src.utils.file_result import FileResult
 from src.video.utils.video_ffmpeg_utils import (
     HEVC_COMPRESSION_CONTAINERS,
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     RESCUE_STREAM_MAP,
     SAFE_STREAM_MAP,
@@ -105,6 +106,8 @@ def _build_strategies(
     audio_ok: bool,
     has_audio: bool,
     is_10bit: bool = False,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds the ordered (label, command) downscaling strategies targeting a temporary output file."""
     base = base_command(ffmpeg_bin, input_path)
@@ -117,15 +120,17 @@ def _build_strategies(
         and has_encoder(ffmpeg_bin, "libx265")
     )
     codec_video_arg = "hevc" if keep_hevc else video_codec
-    codec_args = get_codec_args(target_fmt, quality=80, video_codec=codec_video_arg)
-    default_codecs = get_codec_args(target_fmt, quality=80, video_codec="h264")
+    quality = 85 if light_compression else 80
+    codec_args = get_codec_args(target_fmt, quality=quality, video_codec=codec_video_arg)
+    default_codecs = get_codec_args(target_fmt, quality=quality, video_codec="h264")
 
     hevc_tag = (
         ["-tag:v", "hvc1"]
         if video_codec == "hevc" and target_fmt in ("mp4", "mov")
         else []
     )
-    encode_flags = (hevc_tag if keep_hevc else []) + flags
+    meta_args = list(METADATA_STRIP_ARGS) if remove_metadata else []
+    encode_flags = (hevc_tag if keep_hevc else []) + meta_args + flags
 
     scale_filter = build_downscale_filter(
         target_height=target_height,
@@ -181,6 +186,8 @@ def file_downscaler(
     input_path: Path,
     output_path: Path,
     resolution: str | int = "1080p",
+    light_compression: bool = False,
+    remove_metadata: bool = False,
     cancel_event: threading.Event | None = None,
     file_progress_callback: Callable[[float, float, float, float], None] | None = None,
 ) -> FileResult:
@@ -261,6 +268,8 @@ def file_downscaler(
             audio_ok=audio_ok,
             has_audio=bool(info.audio_codecs),
             is_10bit=info.is_10bit,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )
 
         def _inner_progress(out_time: float, fps: float, speed: float) -> None:

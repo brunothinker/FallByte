@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: "Remuxage des pistes : {filename}"
   msg_supported_formats_notice_tracks: "Formats vidéo pris en charge : {formats}"
 
+
+  lbl_video_light_compression: "Compression légère"
+  tooltip_video_light_compression: "Applique une compression légère de haute qualité pendant le traitement."
+  lbl_video_remove_metadata: "Supprimer les métadonnées"
+  tooltip_video_remove_metadata: "Supprime les balises GPS, caméra, date et logiciel pendant le traitement."
+  lbl_video_remove_subtitles: "Supprimer les sous-titres"
+  tooltip_video_remove_subtitles: "Supprime les pistes de sous-titres intégrées pendant la compression."
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

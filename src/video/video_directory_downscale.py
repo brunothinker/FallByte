@@ -19,6 +19,8 @@ def directory_downscaler(
     input_dir: Path,
     output_dir: Path,
     resolution: str | int = "1080p",
+    light_compression: bool = False,
+    remove_metadata: bool = False,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> dict[str, Any]:
@@ -37,6 +39,8 @@ def directory_downscaler(
             input_path=src,
             output_path=dst,
             resolution=target_height,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
             cancel_event=cancel_event,
             file_progress_callback=bridge.on_file_progress,
         )

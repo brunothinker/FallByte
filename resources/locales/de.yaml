@@ -208,6 +208,14 @@ strings:
   msg_remuxing_progress: "Muxe Spuren: {filename}"
   msg_supported_formats_notice_tracks: "Unterstützte Videoformate: {formats}"
 
+
+  lbl_video_light_compression: "Leichte Komprimierung"
+  tooltip_video_light_compression: "Wendet bei der Verarbeitung eine leichte Komprimierung hoher Qualität an."
+  lbl_video_remove_metadata: "Metadaten entfernen"
+  tooltip_video_remove_metadata: "Entfernt GPS-, Kamera-, Datums- und Software-Tags bei der Verarbeitung."
+  lbl_video_remove_subtitles: "Untertitel entfernen"
+  tooltip_video_remove_subtitles: "Entfernt eingebettete Untertitelspuren während der Komprimierung."
+
   # ============================================================================
   # Module: Audio
   # ============================================================================

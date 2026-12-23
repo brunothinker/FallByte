@@ -173,6 +173,7 @@ def test_video_tracks_execution_uses_unique_suffix_and_forwards_indices(
         input_path,
         output_path,
         selected_stream_indices,
+        remove_metadata=False,
         cancel_event=None,
         progress_callback=None,
     ):

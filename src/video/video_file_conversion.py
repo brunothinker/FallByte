@@ -10,6 +10,7 @@ from src.utils.cleanup import copy_original_file_atomically
 from src.utils.file_result import FileResult
 from src.video.utils.video_ffmpeg_utils import (
     HEVC_COMPRESSION_CONTAINERS,
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     RESCUE_STREAM_MAP,
     SAFE_STREAM_MAP,
@@ -37,6 +38,8 @@ def _build_strategies(
     video_ok: bool,
     audio_ok: bool,
     is_10bit: bool = False,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds the ordered (label, command) strategies targeting a temporary output file."""
     base = base_command(ffmpeg_bin, input_path)
@@ -49,14 +52,24 @@ def _build_strategies(
         and target_fmt in HEVC_COMPRESSION_CONTAINERS
         and has_encoder(ffmpeg_bin, "libx265")
     )
-    default_codecs = get_codec_args(target_fmt)
-    codec_args = ["-c:v", "libx265", "-c:a", "aac"] if keep_hevc else default_codecs
+    quality = 85 if light_compression else None
+    default_codecs = get_codec_args(target_fmt, quality=quality)
+    codec_args = (
+        (
+            get_codec_args(target_fmt, quality=quality, video_codec="hevc")
+            if light_compression
+            else ["-c:v", "libx265", "-c:a", "aac"]
+        )
+        if keep_hevc
+        else default_codecs
+    )
     hevc_tag = (
         ["-tag:v", "hvc1"]
         if video_codec == "hevc" and target_fmt in ("mp4", "mov")
         else []
     )
-    encode_flags = (hevc_tag if keep_hevc else []) + flags
+    meta_args = list(METADATA_STRIP_ARGS) if remove_metadata else []
+    encode_flags = (hevc_tag if keep_hevc else []) + meta_args + flags
     video_filter = get_video_filter(is_10bit=is_10bit, keep_hevc=keep_hevc)
 
     strategies: list[tuple[str, list[str]]] = []
@@ -65,11 +78,11 @@ def _build_strategies(
     if target_fmt == "mkv":
         # Matroska accepts everything: try keeping all streams first.
         strategies.append(
-            ("remux (all streams)", base + ["-map", "0", "-c", "copy"] + out)
+            ("remux (all streams)", base + ["-map", "0", "-c", "copy"] + meta_args + out)
         )
     if video_ok and audio_ok:
         strategies.append(
-            ("remux", base + SAFE_STREAM_MAP + ["-c", "copy"] + hevc_tag + flags + out)
+            ("remux", base + SAFE_STREAM_MAP + ["-c", "copy"] + hevc_tag + meta_args + flags + out)
         )
     # 2. Keep the video untouched, re-encode only the incompatible audio.
     elif video_ok:
@@ -81,6 +94,7 @@ def _build_strategies(
                 + SAFE_STREAM_MAP
                 + ["-c:v", "copy", "-c:a", audio_codec]
                 + hevc_tag
+                + meta_args
                 + flags
                 + out,
             )
@@ -121,6 +135,8 @@ def file_converter(
     input_path: Path,
     output_path: Path,
     target_format: str,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
     cancel_event: threading.Event | None = None,
     file_progress_callback: Callable[[float, float, float, float], None] | None = None,
 ) -> FileResult:
@@ -187,7 +203,7 @@ def file_converter(
             return FileResult.failed()
 
         # Bypass FFmpeg re-encoding if extensions match and media streams are valid
-        if input_ext == target_fmt:
+        if input_ext == target_fmt and not light_compression and not remove_metadata:
             return copy_original_file_atomically(
                 input_path,
                 output_path,
@@ -219,6 +235,8 @@ def file_converter(
             video_ok,
             audio_ok,
             info.is_10bit,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
         )
 
         def _inner_progress(out_time: float, fps: float, speed: float) -> None:

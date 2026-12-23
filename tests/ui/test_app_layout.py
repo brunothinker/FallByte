@@ -269,7 +269,7 @@ def test_state_persists_across_theme_and_language_rebuild(tmp_workspace, mock_pa
         (
             "video_downscale",
             {"resolution": "480p"},
-            {"resolution": "480p"},
+            {"resolution": "480p", "light_compression": False, "remove_metadata": False},
         ),
         (
             "audio_normalization",
@@ -337,7 +337,7 @@ def test_video_tracks_page_restores_checked_stream_indices(tmp_workspace, mock_p
         assert "POR" in checked_labels[0].upper()
 
         mock_page.data["save_view_state"]()
-        assert selected_paths["video_tracks"]["options"] == {"selected_indices": [2]}
+        assert selected_paths["video_tracks"]["options"] == {"selected_indices": [2], "remove_metadata": False}
 
 
 def test_missing_persisted_paths_are_ignored_on_restore(tmp_path, mock_page):

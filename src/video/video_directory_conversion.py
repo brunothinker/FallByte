@@ -19,6 +19,8 @@ def directory_converter(
     input_dir: Path,
     output_dir: Path,
     target_format: str,
+    light_compression: bool = False,
+    remove_metadata: bool = False,
     progress_callback: Callable[[ProgressInfo], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> dict[str, Any]:
@@ -49,6 +51,8 @@ def directory_converter(
             input_path=src,
             output_path=dst,
             target_format=target_fmt,
+            light_compression=light_compression,
+            remove_metadata=remove_metadata,
             cancel_event=cancel_event,
             file_progress_callback=bridge.on_file_progress,
         )

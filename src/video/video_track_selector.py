@@ -10,6 +10,7 @@ from pathlib import Path
 from src.utils.binary_manager import get_ffmpeg_path
 from src.utils.file_result import FileResult
 from src.video.utils.video_ffmpeg_utils import (
+    METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     MediaTrack,
     base_command,
@@ -112,6 +113,7 @@ def _build_remux_strategies(
     map_args: list[str],
     mux_flags: list[str],
     subtitle_transcode_codec: str | None = None,
+    remove_metadata: bool = False,
 ) -> list[tuple[str, list[str]]]:
     """Builds ordered FFmpeg remux strategies targeting `output_target`."""
     strategies: list[tuple[str, list[str]]] = [
@@ -123,8 +125,7 @@ def _build_remux_strategies(
             [
                 *base_command(ffmpeg_bin, input_path),
                 *map_args,
-                "-map_metadata",
-                "0",
+                *(METADATA_STRIP_ARGS if remove_metadata else ["-map_metadata", "0"]),
                 "-map_chapters",
                 "-1",
                 "-c",
@@ -210,6 +211,7 @@ def remux_selected_tracks(
     input_path: Path,
     output_path: Path,
     selected_stream_indices: list[int],
+    remove_metadata: bool = False,
     cancel_event: threading.Event | None = None,
     progress_callback: Callable[[float, float, float], None] | None = None,
     ffmpeg_bin: Path | None = None,
@@ -288,6 +290,7 @@ def remux_selected_tracks(
             map_args=map_args,
             mux_flags=mux_flags,
             subtitle_transcode_codec=subtitle_transcode_codec,
+            remove_metadata=remove_metadata,
         )
 
         used_strategy = run_strategies(
