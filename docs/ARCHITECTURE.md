@@ -79,7 +79,7 @@ FallByte/
     ├── registry.py          # Module and tool route definitions
     ├── theme.py             # Dark/light color presets and Flet Theme builder
     ├── i18n.py              # Locale loader, OS language detection, and translation lookup
-    ├── components/          # Reusable widgets (tool_page scaffold, pickers, summary/settings dialogs)
+    ├── components/          # Reusable widgets (tool_page scaffold, option_checkbox, pickers, summary/settings dialogs)
     ├── controllers/         # BaseController and per-tool controllers
     ├── pages/               # Home, media hubs, and tool page builders
     └── utils/               # UI helpers (path validation, format lists, structured log capture)
@@ -100,10 +100,11 @@ FallByte/
 - **Hybrid JPEG Metadata Stripping (`src/image/utils/jpeg_lossless_metadata.py`):** Unrotated JPEGs (`EXIF Orientation` absent or `1`) have metadata segments (`APP1` EXIF/XMP/GPS, `APP2` ICC, `APP13` IPTC, `COM`) stripped directly from the bitstream without re-encoding DCT coefficients, avoiding generational quality loss and file bloat while preserving `APP0` (JFIF) and `APP14` (Adobe color transform). Rotated JPEGs (`Orientation` `2..8`) fall back to `ImageOps.exif_transpose` + re-encode so orientation is baked into pixel layout before tags are removed. ICC profiles are stripped across all formats by privacy policy.
 - **Lossless Video Metadata Removal (`src/video/video_file_metadata.py`):** Remuxes with `-c copy` into the same container. Global tags and chapters are read from a temporary chapters-only FFmetadata file (`-map_metadata -1` would also erase chapter titles), per-stream tags are dropped, and only audio/subtitle language and title, plus the tags Matroska requires for fonts, are restored. Data streams, cover art, and non-font attachments are not mapped. No strategy drops subtitles: if they cannot be copied, the file fails.
 - **Two-Pass Linear Loudness Normalization (`src/audio/audio_file_normalization.py`):** Runs a Pass-1 EBU R128 measurement (`print_format=json` -> `-f null -`) mapped to 0-50% progress, then injects `measured_*` parameters and `linear=true` in Pass 2 (50-100% progress) so uniform linear gain preserves track dynamics. Falls back automatically to single-pass dynamic `loudnorm` if Pass 1 yields non-finite metrics (such as silent tracks).
-- **Lossless Audio Metadata Removal (`src/audio/audio_file_metadata.py`):** Remuxes the primary audio stream with `-c:a copy`, `-map_metadata -1`, `-map_metadata:s -1`, `-map_chapters -1`, and `+bitexact` to strip ID3/Vorbis tags, chapters, and embedded cover art without re-encoding.
+- **Lossless Audio Metadata Removal (`src/audio/audio_file_metadata.py`):** Remuxes the primary audio stream with `-c:a copy` and centralized `METADATA_STRIP_ARGS` / `metadata_container_flags()` from `src/audio/utils/audio_ffmpeg_utils.py` to strip ID3/Vorbis tags, chapters, and embedded cover art without re-encoding or writing empty MP3 ID3 headers.
+- **Shared Processing Option Flags (`src/video/utils/video_ffmpeg_utils.py` & `src/audio/utils/audio_ffmpeg_utils.py`):** Centralizes `METADATA_STRIP_ARGS`, `metadata_container_flags()`, and `LIGHT_COMPRESSION_QUALITY = 85` so optional light compression, metadata stripping, and subtitle removal behave consistently across conversion, compression, downscale, extraction, normalization, and track remuxing.
 
 ### Presentation & Controllers (`ui/`)
-- **Tool Pages (`ui/pages/` & `ui/components/tool_page.py`):** Declarative Flet views built on a shared card scaffold.
+- **Tool Pages (`ui/pages/` & `ui/components/tool_page.py`):** Declarative Flet views built on a shared card scaffold aligned to `FORM_INNER_WIDTH = 500` (`ui/theme.py`), with `CARD_WIDTH = 240` picker cards and a reusable `build_option_checkbox` helper (`ui/components/option_checkbox.py`) for inline optional flags persisted via typed `*Options` dataclasses.
 - **Controllers (`ui/controllers/`):** Subclass `BaseController` to handle path validation, background execution, cancellation dialogs, and structured log capture (`ui/utils/log_capture.py`) colored by semantic `LogLevel` (`INFO`, `SUCCESS`, `WARNING`, `ERROR`).
 - **Localization (`ui/i18n.py` & `resources/locales/`):** Validates every locale file against `resources/locales/_template.yaml` at startup and falls back to `en.yaml` when needed.
 
