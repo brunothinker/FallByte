@@ -3,6 +3,7 @@ from typing import Any
 
 import flet as ft
 
+from ui.components.option_checkbox import build_option_checkbox
 from ui.components.tool_page import build_tool_page
 from ui.controllers.image_conversion_controller import (
     ConversionController,
@@ -76,48 +77,15 @@ def create_conversion_page(
         options=[ft.dropdown.Option(key, text=label) for key, label in color_options],
     )
 
-    chk_light_compression = ft.Checkbox(
+    chk_light_compression, chk_light_compression_block = build_option_checkbox(
         label=t("lbl_image_light_compression"),
+        hint=t("tooltip_image_light_compression"),
         value=initial_light,
-        active_color=get_color("primary"),
-        check_color="#FFFFFF",
     )
-    chk_light_compression_block = ft.Column(
-        tight=True,
-        controls=[
-            chk_light_compression,
-            ft.Container(
-                content=ft.Text(
-                    t("tooltip_image_light_compression"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-            ),
-        ],
-        spacing=0,
-    )
-
-    chk_strip_metadata = ft.Checkbox(
+    chk_strip_metadata, chk_strip_metadata_block = build_option_checkbox(
         label=t("lbl_strip_metadata"),
+        hint=t("tooltip_strip_metadata"),
         value=initial_strip,
-        active_color=get_color("primary"),
-        check_color="#FFFFFF",
-    )
-    chk_strip_metadata_block = ft.Column(
-        tight=True,
-        controls=[
-            chk_strip_metadata,
-            ft.Container(
-                content=ft.Text(
-                    t("tooltip_strip_metadata"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-            ),
-        ],
-        spacing=0,
     )
 
     return build_tool_page(

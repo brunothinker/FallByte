@@ -3,6 +3,7 @@ from typing import Any
 
 import flet as ft
 
+from ui.components.option_checkbox import build_option_checkbox
 from ui.components.quality_selector import QualitySelector
 from ui.components.tool_page import build_tool_page
 from ui.controllers.audio_compression_controller import (
@@ -10,7 +11,6 @@ from ui.controllers.audio_compression_controller import (
     AudioCompressionOptions,
 )
 from ui.i18n import t
-from ui.theme import get_color
 from ui.utils.compression_utils import validate_quality_value
 from ui.utils.format_utils import audio_compression_formats
 
@@ -30,24 +30,10 @@ def create_audio_compression_page(
         initial_value=initial_quality, label_text=t("lbl_quality_title")
     )
 
-    cb_remove_metadata = ft.Checkbox(
+    cb_remove_metadata, cb_remove_metadata_hint = build_option_checkbox(
         label=t("lbl_audio_remove_metadata"),
+        hint=t("tooltip_audio_remove_metadata"),
         value=bool(saved_opts.get("remove_metadata", False)),
-    )
-    cb_remove_metadata_hint = ft.Column(
-        spacing=0,
-        tight=True,
-        controls=[
-            cb_remove_metadata,
-            ft.Container(
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-                content=ft.Text(
-                    t("tooltip_audio_remove_metadata"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-            ),
-        ],
     )
 
     return build_tool_page(

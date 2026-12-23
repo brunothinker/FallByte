@@ -3,6 +3,7 @@ from typing import Any
 
 import flet as ft
 
+from ui.components.option_checkbox import build_option_checkbox
 from ui.components.tool_page import ToolPageWidgets, build_tool_page
 from ui.controllers.audio_extraction_controller import (
     AudioExtractionController,
@@ -74,44 +75,15 @@ def create_audio_extraction_page(
         options=[],
     )
 
-    cb_light_compression = ft.Checkbox(
+    cb_light_compression, cb_light_compression_hint = build_option_checkbox(
         label=t("lbl_audio_light_compression"),
+        hint=t("tooltip_audio_light_compression"),
         value=bool(saved_opts.get("light_compression", False)),
     )
-    cb_light_compression_hint = ft.Column(
-        spacing=0,
-        tight=True,
-        controls=[
-            cb_light_compression,
-            ft.Container(
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-                content=ft.Text(
-                    t("tooltip_audio_light_compression"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-            ),
-        ],
-    )
-
-    cb_remove_metadata = ft.Checkbox(
+    cb_remove_metadata, cb_remove_metadata_hint = build_option_checkbox(
         label=t("lbl_audio_remove_metadata"),
+        hint=t("tooltip_audio_remove_metadata"),
         value=bool(saved_opts.get("remove_metadata", False)),
-    )
-    cb_remove_metadata_hint = ft.Column(
-        spacing=0,
-        tight=True,
-        controls=[
-            cb_remove_metadata,
-            ft.Container(
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-                content=ft.Text(
-                    t("tooltip_audio_remove_metadata"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-            ),
-        ],
     )
 
     def on_input_selected(e: ft.FilePickerResultEvent, w: ToolPageWidgets) -> None:

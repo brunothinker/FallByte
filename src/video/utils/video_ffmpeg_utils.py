@@ -121,6 +121,8 @@ RESCUE_STREAM_MAP: list[str] = ["-map", "0:V:0", "-map", "0:a:0?", "-sn", "-dn"]
 BASE_SCALE_FILTER: list[str] = ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"]
 # Fallback standard 8-bit YUV 4:2:0 pixel format.
 SAFE_VIDEO_FILTER: list[str] = BASE_SCALE_FILTER + ["-pix_fmt", "yuv420p"]
+LIGHT_COMPRESSION_QUALITY = 85
+
 # Flags that strip global/stream metadata tags without dropping chapters/streams.
 METADATA_STRIP_ARGS: list[str] = [
     "-map_metadata",

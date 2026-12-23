@@ -3,6 +3,7 @@ from typing import Any
 
 import flet as ft
 
+from ui.components.option_checkbox import build_option_checkbox
 from ui.components.quality_selector import QualitySelector
 from ui.components.tool_page import build_tool_page
 from ui.controllers.image_compression_controller import (
@@ -10,7 +11,6 @@ from ui.controllers.image_compression_controller import (
     CompressionOptions,
 )
 from ui.i18n import t
-from ui.theme import get_color
 from ui.utils.compression_utils import validate_quality_value
 from ui.utils.format_utils import image_compression_formats
 
@@ -31,26 +31,10 @@ def create_compression_page(
         initial_value=initial_quality, label_text=t("lbl_quality_title")
     )
 
-    chk_strip_metadata = ft.Checkbox(
+    chk_strip_metadata, chk_strip_metadata_block = build_option_checkbox(
         label=t("lbl_strip_metadata"),
+        hint=t("tooltip_strip_metadata"),
         value=initial_strip,
-        active_color=get_color("primary"),
-        check_color="#FFFFFF",
-    )
-    chk_strip_metadata_block = ft.Column(
-        spacing=0,
-        tight=True,
-        controls=[
-            chk_strip_metadata,
-            ft.Container(
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-                content=ft.Text(
-                    t("tooltip_strip_metadata"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-            ),
-        ],
     )
 
     return build_tool_page(

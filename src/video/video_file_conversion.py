@@ -10,6 +10,7 @@ from src.utils.cleanup import copy_original_file_atomically
 from src.utils.file_result import FileResult
 from src.video.utils.video_ffmpeg_utils import (
     HEVC_COMPRESSION_CONTAINERS,
+    LIGHT_COMPRESSION_QUALITY,
     METADATA_STRIP_ARGS,
     RESCUE_INPUT_ARGS,
     RESCUE_STREAM_MAP,
@@ -52,7 +53,7 @@ def _build_strategies(
         and target_fmt in HEVC_COMPRESSION_CONTAINERS
         and has_encoder(ffmpeg_bin, "libx265")
     )
-    quality = 85 if light_compression else None
+    quality = LIGHT_COMPRESSION_QUALITY if light_compression else None
     default_codecs = get_codec_args(target_fmt, quality=quality)
     codec_args = (
         (

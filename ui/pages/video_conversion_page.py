@@ -3,6 +3,7 @@ from typing import Any
 
 import flet as ft
 
+from ui.components.option_checkbox import build_option_checkbox
 from ui.components.tool_page import build_tool_page
 from ui.controllers.video_conversion_controller import (
     SUPPORTED_VIDEO_CONVERSION_FORMATS,
@@ -48,48 +49,15 @@ def create_video_conversion_page(
         options=[ft.dropdown.Option(fmt) for fmt in valid_formats],
     )
 
-    cb_light_compression = ft.Checkbox(
+    cb_light_compression, cb_light_compression_hint = build_option_checkbox(
         label=t("lbl_video_light_compression"),
+        hint=t("tooltip_video_light_compression"),
         value=bool(saved_opts.get("light_compression", False)),
-        active_color=get_color("primary"),
-        check_color="#FFFFFF",
     )
-    cb_light_compression_hint = ft.Column(
-        spacing=0,
-        tight=True,
-        controls=[
-            cb_light_compression,
-            ft.Container(
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-                content=ft.Text(
-                    t("tooltip_video_light_compression"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-            ),
-        ],
-    )
-
-    cb_remove_metadata = ft.Checkbox(
+    cb_remove_metadata, cb_remove_metadata_hint = build_option_checkbox(
         label=t("lbl_video_remove_metadata"),
+        hint=t("tooltip_video_remove_metadata"),
         value=bool(saved_opts.get("remove_metadata", False)),
-        active_color=get_color("primary"),
-        check_color="#FFFFFF",
-    )
-    cb_remove_metadata_hint = ft.Column(
-        spacing=0,
-        tight=True,
-        controls=[
-            cb_remove_metadata,
-            ft.Container(
-                padding=ft.Padding(left=34, right=0, top=0, bottom=0),
-                content=ft.Text(
-                    t("tooltip_video_remove_metadata"),
-                    size=11,
-                    color=get_color("subtext"),
-                ),
-            ),
-        ],
     )
 
     return build_tool_page(
